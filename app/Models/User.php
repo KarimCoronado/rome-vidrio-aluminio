@@ -34,5 +34,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Quote::class);
     }
+        public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }
 

@@ -14,6 +14,11 @@
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
+                        @can('manage-catalog')
+                    <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.*')">
+                     Administración
+                    </x-nav-link>
+                        @endcan
                     </x-nav-link>
                 </div>
             </div>
