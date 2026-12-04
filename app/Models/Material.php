@@ -1,32 +1,14 @@
-<?php
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
-namespace App\Models;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
-
-class Material extends Model
-{
-    use HasFactory, SoftDeletes;
-
-        protected $fillable = [
-        'material_type_id', 'name', 'description',
-        'thickness_mm', 'color', 'price', 'price_unit', 'is_active',
-    ];
-
-    protected function casts(): array
+    public function quotes(): BelongsToMany
     {
-        return [
-            'thickness_mm' => 'decimal:2',
-            'price' => 'decimal:2',
-            'is_active' => 'boolean',
-        ];
+        return $this->belongsToMany(Quote::class)
+            ->withPivot('width_cm', 'height_cm', 'quantity', 'notes')
+            ->withTimestamps();
     }
 
-    public function materialType(): BelongsTo
+    public function images(): MorphMany
     {
-        return $this->belongsTo(MaterialType::class);
+        return $this->morphMany(Image::class, 'imageable');
     }
-}
