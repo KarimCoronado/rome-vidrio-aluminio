@@ -11,15 +11,16 @@ class Material extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = [
+        protected $fillable = [
         'material_type_id', 'name', 'description',
-        'thickness_mm', 'color', 'is_active',
+        'thickness_mm', 'color', 'price', 'price_unit', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
             'thickness_mm' => 'decimal:2',
+            'price' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
