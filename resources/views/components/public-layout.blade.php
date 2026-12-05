@@ -7,10 +7,14 @@
 @php
     $enlaces = [
         ['texto' => 'Inicio', 'url' => route('inicio'), 'activo' => request()->routeIs('inicio')],
+        ['texto' => 'Servicios', 'url' => route('inicio').'#servicios', 'activo' => false],
         ['texto' => 'Conócenos', 'url' => route('inicio').'#conocenos', 'activo' => false],
         ['texto' => 'Materiales', 'url' => route('inicio').'#materiales', 'activo' => false],
         ['texto' => 'Tienda', 'url' => route('tienda'), 'activo' => request()->routeIs('tienda')],
     ];
+
+    // Si existe public/images/logo.png se muestra en el encabezado; si no, el nombre en texto.
+    $logo = file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null;
 @endphp
 
 <!DOCTYPE html>
@@ -20,12 +24,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' | ' : '' }}{{ config('negocio.nombre') }}</title>
 
-    {{-- Colores de la marca en un solo lugar: se cambian aquí cuando lleguen los hex oficiales. --}}
+    {{-- Jost: alternativa gratuita a Futura, la tipografía de la marca. --}}
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=jost:400,500,600,700&display=swap" rel="stylesheet" />
+
+    {{-- Paleta de la marca en un solo lugar. --}}
     <style>
         :root {
-            --marca: #047857;
-            --marca-oscuro: #065f46;
-            --marca-suave: #ecfdf5;
+            --marca: #2C3B4D;         /* azul */
+            --marca-oscuro: #1B2632;  /* azul noche */
+            --marca-suave: #EEE9DF;   /* crema */
+            --arena: #C9C1B1;
+            --acento: #FFB162;        /* naranja */
+            --terracota: #A35139;
         }
     </style>
 
@@ -34,11 +45,15 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="flex min-h-screen flex-col bg-white text-gray-900 antialiased">
+<body class="flex min-h-screen flex-col bg-white font-marca text-gray-900 antialiased">
     <header class="border-b border-gray-100">
         <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('inicio') }}" class="text-sm font-semibold tracking-tight text-[var(--marca)]">
-                {{ config('negocio.nombre') }}
+            <a href="{{ route('inicio') }}" class="flex items-center" aria-label="{{ config('negocio.nombre') }}: inicio">
+                @if ($logo)
+                    <img src="{{ $logo }}" alt="{{ config('negocio.nombre') }}" class="h-10 w-auto">
+                @else
+                    <span class="text-base font-semibold tracking-tight text-[var(--marca)]">{{ config('negocio.nombre') }}</span>
+                @endif
             </a>
 
             <nav aria-label="Principal" class="hidden md:block">
@@ -87,29 +102,39 @@
         {{ $slot }}
     </main>
 
-    <footer class="mt-16 border-t border-gray-100 bg-gray-50">
+    <footer class="mt-16 bg-[var(--marca-oscuro)] text-[var(--marca-suave)]">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-3">
                 <div>
-                    <p class="text-sm font-semibold text-gray-900">{{ config('negocio.nombre') }}</p>
-                    <p class="mt-2 text-sm text-gray-500">{{ config('negocio.eslogan') }}</p>
+                    <p class="text-sm font-semibold">{{ config('negocio.nombre') }}</p>
+                    <p class="mt-2 text-sm text-[var(--arena)]">{{ config('negocio.eslogan') }}</p>
+
+                    <ul class="mt-4 flex gap-4 text-sm">
+                        <li><a href="{{ config('negocio.instagram_url') }}" target="_blank" rel="noopener" class="text-[var(--acento)] underline">Instagram</a></li>
+                        <li><a href="{{ config('negocio.facebook_url') }}" target="_blank" rel="noopener" class="text-[var(--acento)] underline">Facebook</a></li>
+                    </ul>
                 </div>
 
                 <div>
-                    <h2 class="text-sm font-medium text-gray-900">Visítanos</h2>
-                    <p class="mt-2 text-sm text-gray-500">{{ config('negocio.direccion') }}</p>
-                    <p class="mt-1 text-sm text-gray-500">{{ config('negocio.horario') }}</p>
-                    <a href="{{ config('negocio.maps_url') }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm text-[var(--marca)] underline">Ver en Google Maps</a>
+                    <h2 class="text-sm font-medium">Visítanos</h2>
+                    <p class="mt-2 text-sm text-[var(--arena)]">{{ config('negocio.direccion') }}</p>
+                    @if (config('negocio.horario'))
+                        <p class="mt-1 text-sm text-[var(--arena)]">{{ config('negocio.horario') }}</p>
+                    @endif
+                    <a href="{{ config('negocio.maps_url') }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm text-[var(--acento)] underline">Ver en Google Maps</a>
                 </div>
 
                 <div>
-                    <h2 class="text-sm font-medium text-gray-900">Escríbenos</h2>
-                    <p class="mt-2 text-sm text-gray-500">WhatsApp: +{{ config('negocio.whatsapp') }}</p>
-                    <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm text-[var(--marca)] underline">Abrir conversación</a>
+                    <h2 class="text-sm font-medium">Escríbenos</h2>
+                    <p class="mt-2 text-sm text-[var(--arena)]">WhatsApp: {{ config('negocio.telefono') }}</p>
+                    <p class="mt-1 text-sm text-[var(--arena)]">
+                        <a href="mailto:{{ config('negocio.correo') }}" class="underline">{{ config('negocio.correo') }}</a>
+                    </p>
+                    <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm text-[var(--acento)] underline">Abrir conversación</a>
                 </div>
             </div>
 
-            <p class="mt-10 border-t border-gray-200 pt-6 text-xs text-gray-500">&copy; {{ date('Y') }} {{ config('negocio.nombre') }}</p>
+            <p class="mt-10 border-t border-white/10 pt-6 text-xs text-[var(--arena)]">&copy; {{ date('Y') }} {{ config('negocio.nombre') }}</p>
         </div>
     </footer>
 

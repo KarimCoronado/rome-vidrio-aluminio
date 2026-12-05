@@ -1,6 +1,6 @@
 <div role="alert" class="rounded-lg border border-orange-300 bg-orange-50 p-4 text-orange-900">
     <p class="text-sm font-semibold">Para saber más detalles de la cotización escribir a este número de WhatsApp</p>
-    <p class="mt-1 text-lg font-bold">+{{ config('negocio.whatsapp') }}</p>
+            <p class="mt-1 text-lg font-bold">{{ config('negocio.telefono') }}</p>
     <p class="mt-2 text-sm">Los tiempos de espera dependen de la cantidad de trabajo y del tamaño del proyecto.</p>
 
     <div class="mt-3 flex flex-wrap gap-3">
