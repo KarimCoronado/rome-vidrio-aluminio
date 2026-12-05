@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -95,5 +96,49 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_el_unico_admin_no_puede_borrar_su_cuenta(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this
+            ->actingAs($admin)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($admin->fresh());
+    }
+
+    public function test_un_admin_puede_borrar_su_cuenta_si_hay_otro_admin(): void
+    {
+        User::factory()->admin()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this
+            ->actingAs($admin)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertNull($admin->fresh());
+    }
+
+    public function test_no_se_puede_borrar_la_cuenta_si_tiene_cotizaciones(): void
+    {
+        $user = User::factory()->create();
+        $quote = Quote::factory()->for($user)->create();
+
+        $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertNotNull($quote->fresh());
     }
 }

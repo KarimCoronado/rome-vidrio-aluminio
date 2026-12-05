@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -47,6 +49,19 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Sin administradores el sitio no se puede gestionar: no se elimina al último.
+        if ($user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
+            throw ValidationException::withMessages([
+                'password' => 'No puedes eliminar la única cuenta de administrador.',
+            ])->errorBag('userDeletion');
+        }
+        // Las cotizaciones son el registro del taller: borrar la cuenta las borraría en cascada.
+        if ($user->quotes()->exists()) {
+            throw ValidationException::withMessages([
+                'password' => 'No puedes eliminar tu cuenta mientras tengas cotizaciones. Contacta al taller para gestionarlo.',
+            ])->errorBag('userDeletion');
+        }
 
         Auth::logout();
 
