@@ -1,13 +1,59 @@
 <?php
 
 return [
-    // Para agregar una categoría basta con añadir un elemento a este arreglo.
+    // Medida mínima y máxima de una pieza. Las hojas de cristal y espejo miden 180 × 300 cm:
+    // el lado corto no pasa de 180 y el largo no pasa de 300, en cualquier orientación.
+    'medidas' => [
+        'minimo_cm' => 10,
+        'lado_corto_maximo_cm' => 180,
+        'lado_largo_maximo_cm' => 300,
+    ],
+
+    'formas' => [
+        'cuadrado' => 'Cuadrado',
+        'rectangulo' => 'Rectángulo',
+        'media_luna' => 'Media luna',
+        'circulo' => 'Círculo',
+    ],
+
+    'tonos_marco' => [
+        'natural' => 'Natural',
+        'claro' => 'Claro',
+        'oscuro' => 'Oscuro',
+    ],
+
+    /*
+     * Reglas por categoría. Para agregar una categoría basta con añadir un elemento.
+     *
+     * - precio: "automatico" calcula un precio sugerido; "manual" se solicita y el admin pone el precio.
+     * - metodo: fórmula del Cotizador ("espejo" o "marco_doble_cristal").
+     * - formas: formas que admite la categoría.
+     * - marco: "obligatorio", "opcional" o "no".
+     * - instalacion: si se puede cotizar con instalación ($150 por m²).
+     * - tipos_material: tipos de material (tabla material_types) que se pueden elegir.
+     */
     'categorias' => [
-        'marcos' => ['nombre' => 'Marcos'],
-        'espejos' => ['nombre' => 'Espejos'],
-        'mosquiteros' => ['nombre' => 'Mosquiteros'],
-        'puertas-de-bano' => ['nombre' => 'Puertas de baño'],
-        'canceles-de-bano' => ['nombre' => 'Canceles de baño'],
-        'ventanas' => ['nombre' => 'Ventanas'],
+        'marcos' => [
+            'nombre' => 'Marcos',
+            'precio' => 'automatico',
+            'metodo' => 'marco_doble_cristal',
+            'formas' => ['cuadrado', 'rectangulo'],
+            'marco' => 'obligatorio',
+            'instalacion' => false,
+            'tipos_material' => ['Vidrio'],
+        ],
+        'espejos' => [
+            'nombre' => 'Espejos',
+            'precio' => 'automatico',
+            'metodo' => 'espejo',
+            'formas' => ['cuadrado', 'rectangulo', 'media_luna', 'circulo'],
+            'marco' => 'opcional',
+            'instalacion' => true,
+            'tipos_material' => ['Espejo'],
+        ],
+        'mosquiteros' => ['nombre' => 'Mosquiteros', 'precio' => 'manual'],
+        'puertas-de-bano' => ['nombre' => 'Puertas de baño', 'precio' => 'manual'],
+        'canceles-de-bano' => ['nombre' => 'Canceles de baño', 'precio' => 'manual'],
+        'ventanas' => ['nombre' => 'Ventanas', 'precio' => 'manual'],
     ],
 ];

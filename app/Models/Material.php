@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,20 @@ class Material extends Model
             'price' => 'decimal:2',
             'is_active' => 'boolean',
         ];
+    }
+
+    /** Materiales que están disponibles para ofrecerse. Los eliminados ya los excluye SoftDeletes. */
+    public function scopeDisponibles(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    /** Materiales con los que se puede calcular un precio automático: disponibles, con precio y por m². */
+    public function scopeCotizables(Builder $query): Builder
+    {
+        return $query->disponibles()
+            ->whereNotNull('price')
+            ->where('price_unit', 'm²');
     }
 
     public function materialType(): BelongsTo
