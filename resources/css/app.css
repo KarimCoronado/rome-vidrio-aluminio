@@ -1,3 +1,55 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Roles de color del sitio público (se declaran en tailwind.config.js, grupo "roles").
+ *
+ * Modo claro: :root. Modo oscuro: .dark (la clase la pone el script de public-layout en <html>).
+ * Los valores son canales "R G B" para que Tailwind pueda aplicar opacidad (por ejemplo bg-bloque/50).
+ *
+ * Paleta de la marca: crema #EEE9DF, arena #C9C1B1, azul #2C3B4D, noche #1B2632,
+ * naranja #FFB162, terracota #A35139.
+ * En modo oscuro el fondo es azul noche, los bloques son azul, el texto es crema/arena y el acento es naranja.
+ */
+@layer base {
+    :root {
+        color-scheme: light;
+
+        --c-lienzo: 255 255 255;
+        --c-bloque: 238 233 223;        /* crema */
+        --c-tinta: 17 24 39;
+        --c-cuerpo: 55 65 81;
+        --c-suave: 75 85 99;
+        --c-tenue: 107 114 128;
+        --c-linea-suave: 243 244 246;
+        --c-linea: 229 231 235;
+        --c-linea-fuerte: 156 163 175;
+        --c-realce: 243 244 246;
+        --c-enfasis: 44 59 77;          /* azul */
+        --c-detalle: 163 81 57;         /* terracota */
+        --c-boton: 44 59 77;            /* azul */
+        --c-boton-texto: 255 255 255;
+        --c-boton-hover: 27 38 50;      /* noche */
+    }
+
+    .dark {
+        color-scheme: dark;
+
+        --c-lienzo: 27 38 50;           /* noche */
+        --c-bloque: 44 59 77;           /* azul */
+        --c-tinta: 238 233 223;         /* crema */
+        --c-cuerpo: 226 221 210;
+        --c-suave: 201 193 177;         /* arena */
+        --c-tenue: 180 172 158;
+        --c-linea-suave: 44 59 77;
+        --c-linea: 58 74 94;
+        --c-linea-fuerte: 106 124 146;
+        --c-realce: 52 68 88;
+        --c-enfasis: 255 177 98;        /* naranja */
+        --c-detalle: 255 177 98;        /* naranja */
+        --c-boton: 255 177 98;          /* naranja */
+        --c-boton-texto: 27 38 50;      /* noche */
+        --c-boton-hover: 255 195 130;
+    }
+}

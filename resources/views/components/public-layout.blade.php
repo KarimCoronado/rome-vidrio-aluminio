@@ -1,6 +1,10 @@
 {{--
     Layout público. Encabezado, menú móvil y pie de página adaptados de la plantilla
     Storefront de HyperUI (licencia MIT, https://hyperui.dev).
+
+    Colores: las vistas públicas usan roles (bg-lienzo, bg-bloque, text-tinta, text-suave, text-enfasis...)
+    definidos en resources/css/app.css con la paleta de la marca en modo claro y en modo oscuro.
+    El modo oscuro se activa con la clase "dark" en el elemento raíz de la página; el botón del encabezado la cambia.
 --}}
 @props(['title' => null])
 
@@ -24,6 +28,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' | ' : '' }}{{ config('negocio.nombre') }}</title>
 
+    {{-- Que los controles nativos (formularios, barras de desplazamiento) sigan el tema. --}}
+    <meta name="color-scheme" content="light dark">
+
+    {{-- Aplica el tema guardado (o el del sistema) antes de pintar la página para evitar un destello blanco. --}}
+    <script>
+        (function () {
+            try {
+                var guardado = localStorage.getItem('tema');
+                var oscuro = guardado ? guardado === 'oscuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', oscuro);
+            } catch (e) {}
+        })();
+    </script>
+
     {{-- Jost: alternativa gratuita a Futura, la tipografía de la marca. --}}
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=jost:400,500,600,700&display=swap" rel="stylesheet" />
@@ -45,22 +63,22 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
-<body class="flex min-h-screen flex-col bg-white font-marca text-gray-900 antialiased">
-    <header class="border-b border-gray-100">
+<body class="flex min-h-screen flex-col bg-lienzo font-marca text-tinta antialiased">
+    <header class="border-b border-linea-suave">
         <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
             <a href="{{ route('inicio') }}" class="flex items-center" aria-label="{{ config('negocio.nombre') }}: inicio">
                 @if ($logo)
                     <img src="{{ $logo }}" alt="{{ config('negocio.nombre') }}" class="h-10 w-auto">
                 @else
-                    <span class="text-base font-semibold tracking-tight text-[var(--marca)]">{{ config('negocio.nombre') }}</span>
+                    <span class="text-sm font-semibold leading-tight tracking-tight text-enfasis sm:text-base">{{ config('negocio.nombre') }}</span>
                 @endif
             </a>
 
             <nav aria-label="Principal" class="hidden md:block">
-                <ul class="flex items-center gap-6 text-sm text-gray-600">
+                <ul class="flex items-center gap-6 text-sm text-suave">
                     @foreach ($enlaces as $enlace)
                         <li>
-                            <a href="{{ $enlace['url'] }}" @class(['transition hover:text-gray-900', 'font-medium text-gray-900' => $enlace['activo']])>{{ $enlace['texto'] }}</a>
+                            <a href="{{ $enlace['url'] }}" @class(['transition hover:text-tinta', 'font-medium text-tinta' => $enlace['activo']])>{{ $enlace['texto'] }}</a>
                         </li>
                     @endforeach
                 </ul>
@@ -69,16 +87,29 @@
             <div class="ms-auto flex items-center gap-3">
                 @auth
                     @if (Route::has('dashboard'))
-                        <a href="{{ route('dashboard') }}" class="text-sm text-gray-600 hover:text-gray-900">Mi cuenta</a>
+                        <a href="{{ route('dashboard') }}" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Mi cuenta</a>
                     @endif
                 @else
                     @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-gray-900">Ingresar</a>
+                        <a href="{{ route('login') }}" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Ingresar</a>
                     @endif
                 @endauth
 
+                <button type="button" id="theme-toggle" aria-pressed="false"
+                    class="rounded-md p-2 text-suave transition hover:bg-realce hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enfasis">
+                    <span class="sr-only">Modo oscuro</span>
+                    {{-- Luna: se ve en modo claro. --}}
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                    </svg>
+                    {{-- Sol: se ve en modo oscuro. --}}
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="hidden size-5 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                    </svg>
+                </button>
+
                 <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav"
-                    class="rounded-md p-2 text-gray-600 transition hover:bg-gray-100 md:hidden">
+                    class="rounded-md p-2 text-suave transition hover:bg-realce md:hidden">
                     <span class="sr-only">Abrir o cerrar el menú</span>
                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -87,11 +118,11 @@
             </div>
         </div>
 
-        <nav id="mobile-nav" hidden aria-label="Principal móvil" class="border-t border-gray-100 md:hidden">
+        <nav id="mobile-nav" hidden aria-label="Principal móvil" class="border-t border-linea-suave md:hidden">
             <ul class="space-y-1 px-4 py-4 text-sm">
                 @foreach ($enlaces as $enlace)
                     <li>
-                        <a href="{{ $enlace['url'] }}" @class(['block rounded-lg px-3 py-2 hover:bg-gray-50', 'bg-gray-100 font-medium text-gray-900' => $enlace['activo'], 'text-gray-600' => ! $enlace['activo']])>{{ $enlace['texto'] }}</a>
+                        <a href="{{ $enlace['url'] }}" @class(['block rounded-lg px-3 py-2 hover:bg-realce', 'bg-realce font-medium text-tinta' => $enlace['activo'], 'text-suave' => ! $enlace['activo']])>{{ $enlace['texto'] }}</a>
                     </li>
                 @endforeach
             </ul>
@@ -102,7 +133,7 @@
         {{ $slot }}
     </main>
 
-    <footer class="mt-16 bg-[var(--marca-oscuro)] text-[var(--marca-suave)]">
+    <footer class="mt-16 bg-[var(--marca-oscuro)] text-[var(--marca-suave)] dark:border-t dark:border-white/10">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-3">
                 <div>
@@ -139,7 +170,7 @@
     </footer>
 
     <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener"
-        class="fixed bottom-4 end-4 z-20 rounded-full bg-green-600 px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-green-700">
+        class="fixed bottom-4 end-4 z-20 rounded-full bg-green-700 px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-green-800">
         Asesoría por WhatsApp
     </a>
 
@@ -161,6 +192,23 @@
                 setNavOpen(false)
                 navToggle.focus()
             }
+        })
+
+        // Modo oscuro: la clase "dark" ya la puso el script de la cabecera; aquí solo se cambia y se recuerda.
+        const themeToggle = document.getElementById('theme-toggle')
+        const raiz = document.documentElement
+
+        themeToggle.setAttribute('aria-pressed', String(raiz.classList.contains('dark')))
+
+        themeToggle.addEventListener('click', () => {
+            const oscuro = !raiz.classList.contains('dark')
+
+            raiz.classList.toggle('dark', oscuro)
+            themeToggle.setAttribute('aria-pressed', String(oscuro))
+
+            try {
+                localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro')
+            } catch (e) {}
         })
     </script>
 </body>
