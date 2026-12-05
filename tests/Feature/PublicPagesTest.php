@@ -13,6 +13,15 @@ class PublicPagesTest extends TestCase
             ->assertSee(config('negocio.nombre'));
     }
 
+    public function test_inicio_lista_las_categorias(): void
+    {
+        $respuesta = $this->get('/')->assertOk();
+
+        foreach (config('catalogo.categorias') as $categoria) {
+            $respuesta->assertSee($categoria['nombre']);
+        }
+    }
+
     public function test_tienda_lista_todas_las_categorias(): void
     {
         $respuesta = $this->get('/tienda')->assertOk();
