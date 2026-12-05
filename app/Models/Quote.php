@@ -2,11 +2,45 @@
 
 namespace App\Models;
 
+use Database\Factories\QuoteFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Quote extends Model
 {
-    /** @use HasFactory<\Database\Factories\QuoteFactory> */
+    /** @use HasFactory<QuoteFactory> */
     use HasFactory;
+
+    /**
+     * Solo lo que captura el cliente. user_id, status, total y response los asigna
+     * el servidor para que no puedan forzarse desde un formulario.
+     */
+    protected $fillable = ['notes'];
+
+    protected function casts(): array
+    {
+        return [
+            'total' => 'decimal:2',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function materials(): BelongsToMany
+    {
+        return $this->belongsToMany(Material::class)
+            ->withPivot('width_cm', 'height_cm', 'quantity', 'notes')
+            ->withTimestamps();
+    }
+
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
 }

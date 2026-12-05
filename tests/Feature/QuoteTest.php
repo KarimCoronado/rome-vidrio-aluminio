@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Material;
+use App\Models\MaterialType;
+use App\Models\Quote;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
+use Tests\TestCase;
+
+class QuoteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_una_cotizacion_pertenece_a_un_usuario(): void
+    {
+        $user = User::factory()->create();
+        $quote = Quote::factory()->for($user)->create();
+
+        $this->assertTrue($quote->user->is($user));
+        $this->assertTrue($user->quotes->contains($quote));
+    }
+
+    public function test_un_tipo_de_material_tiene_muchos_materiales(): void
+    {
+        $tipo = MaterialType::factory()->create();
+        $material = Material::factory()->for($tipo)->create();
+
+        $this->assertTrue($tipo->materials->contains($material));
+        $this->assertTrue($material->materialType->is($tipo));
+    }
+
+    public function test_una_cotizacion_tiene_materiales_con_sus_medidas(): void
+    {
+        $quote = Quote::factory()->create();
+        $material = Material::factory()->create();
+
+        $quote->materials()->attach($material->id, [
+            'width_cm' => 120,
+            'height_cm' => 80,
+            'quantity' => 2,
+        ]);
+
+        $linea = $quote->materials()->first();
+
+        $this->assertSame($material->id, $linea->id);
+        $this->assertEquals(120, $linea->pivot->width_cm);
+        $this->assertEquals(80, $linea->pivot->height_cm);
+        $this->assertEquals(2, $linea->pivot->quantity);
+        $this->assertSame(1, $material->quotes()->count());
+    }
+
+    public function test_una_cotizacion_tiene_imagenes_polimorficas(): void
+    {
+        $quote = Quote::factory()->create();
+
+        $image = $quote->images()->create([
+            'path' => 'quotes/foto.jpg',
+            'original_name' => 'foto.jpg',
+        ]);
+
+        $this->assertSame(1, $quote->images()->count());
+        $this->assertSame(Quote::class, $image->imageable_type);
+        $this->assertSame($quote->id, $image->imageable_id);
+    }
+
+    public function test_estado_y_usuario_no_se_asignan_en_masa(): void
+    {
+        $cliente = User::factory()->create();
+
+        $quote = new Quote([
+            'user_id' => $cliente->id,
+            'status' => 'aprobada',
+            'total' => 1,
+            'notes' => 'Ventana de 1 x 1',
+        ]);
+
+        $this->assertNull($quote->user_id);
+        $this->assertNull($quote->status);
+        $this->assertNull($quote->total);
+        $this->assertSame('Ventana de 1 x 1', $quote->notes);
+    }
+
+    public function test_un_visitante_no_puede_solicitar_cotizacion(): void
+    {
+        $this->assertTrue(Gate::denies('create', Quote::class));
+    }
+
+    public function test_un_usuario_con_sesion_puede_solicitar_cotizacion(): void
+    {
+        $this->assertTrue(User::factory()->create()->can('create', Quote::class));
+    }
+
+    public function test_un_cliente_solo_ve_sus_propias_cotizaciones(): void
+    {
+        $cliente = User::factory()->create();
+        $propia = Quote::factory()->for($cliente)->create();
+        $ajena = Quote::factory()->create();
+
+        $this->assertTrue($cliente->can('view', $propia));
+        $this->assertFalse($cliente->can('view', $ajena));
+    }
+
+    public function test_el_admin_ve_todas_las_cotizaciones(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->assertTrue($admin->can('view', Quote::factory()->create()));
+    }
+
+    public function test_solo_el_admin_actualiza_cotizaciones(): void
+    {
+        $cliente = User::factory()->create();
+        $propia = Quote::factory()->for($cliente)->create();
+
+        $this->assertFalse($cliente->can('update', $propia));
+        $this->assertTrue(User::factory()->admin()->create()->can('update', $propia));
+    }
+
+    public function test_el_cliente_solo_borra_sus_cotizaciones_pendientes(): void
+    {
+        $cliente = User::factory()->create();
+        $pendiente = Quote::factory()->for($cliente)->create(['status' => 'pendiente']);
+        $respondida = Quote::factory()->for($cliente)->create(['status' => 'respondida']);
+        $ajena = Quote::factory()->create();
+
+        $this->assertTrue($cliente->can('delete', $pendiente));
+        $this->assertFalse($cliente->can('delete', $respondida));
+        $this->assertFalse($cliente->can('delete', $ajena));
+    }
+}
