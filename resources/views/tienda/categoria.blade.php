@@ -7,6 +7,7 @@
 --}}
 @php
     $nombre = $categoria['nombre'];
+    $trabajos = config('galeria.trabajos.'.$slug, []);
     $automatico = ($categoria['precio'] ?? 'manual') === 'automatico';
     $descripcion = $categoria['descripcion'] ?? 'Hecho a tu medida: cuéntanos qué necesitas y el taller lo fabrica.';
 
@@ -198,6 +199,67 @@
                 </section>
             @endif
         </div>
+
+        @if (count($trabajos) > 0)
+            <section aria-labelledby="trabajos-realizados" class="mt-16">
+                <h2 id="trabajos-realizados" class="text-lg font-semibold text-tinta">Trabajos realizados</h2>
+                <p class="mt-1 text-sm text-suave">Algunos proyectos que hemos fabricado e instalado. Toca una foto para verla más grande.</p>
+
+                {{-- Columnas CSS: cada foto conserva su proporción (hay verticales y horizontales) y no se recorta. --}}
+                <ul class="mt-6 columns-2 gap-3 sm:columns-3 lg:columns-4">
+                    @foreach ($trabajos as $trabajo)
+                        <li class="mb-3 break-inside-avoid">
+                            {{-- Sin JavaScript, el enlace abre la foto grande; con JavaScript se abre en el visor. --}}
+                            <a href="{{ asset($trabajo['grande']) }}" data-galeria-abrir data-alt="{{ $trabajo['alt'] }}"
+                                class="group block overflow-hidden rounded-lg bg-bloque focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-enfasis focus-visible:ring-offset-2 focus-visible:ring-offset-lienzo">
+                                <img src="{{ asset($trabajo['mini']) }}" alt="{{ $trabajo['alt'] }}"
+                                    width="{{ $trabajo['ancho'] }}" height="{{ $trabajo['alto'] }}" loading="lazy"
+                                    class="h-auto w-full transition duration-500 group-hover:scale-105">
+                                <span class="sr-only">Ampliar foto</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <dialog id="galeria-visor" aria-label="Foto ampliada"
+                class="m-auto max-h-[92vh] w-fit max-w-[92vw] overflow-hidden rounded-lg border border-linea bg-lienzo p-0 text-tinta shadow-xl backdrop:bg-black/75">
+                <figure>
+                    <img alt="" class="mx-auto max-h-[76vh] w-auto max-w-full object-contain">
+                    <figcaption class="px-4 py-3 text-sm text-suave"></figcaption>
+                </figure>
+
+                <form method="dialog" class="absolute end-2 top-2">
+                    <button type="submit" aria-label="Cerrar foto"
+                        class="rounded-full bg-lienzo px-3 py-1 text-sm font-medium text-tinta ring-1 ring-linea-fuerte transition hover:bg-realce focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-enfasis">Cerrar ✕</button>
+                </form>
+            </dialog>
+
+            <script>
+                (function () {
+                    var visor = document.getElementById('galeria-visor');
+                    if (!visor || typeof visor.showModal !== 'function') { return; }
+
+                    var imagen = visor.querySelector('img');
+                    var pie = visor.querySelector('figcaption');
+
+                    document.querySelectorAll('[data-galeria-abrir]').forEach(function (enlace) {
+                        enlace.addEventListener('click', function (evento) {
+                            evento.preventDefault();
+                            imagen.src = enlace.href;
+                            imagen.alt = enlace.dataset.alt;
+                            pie.textContent = enlace.dataset.alt;
+                            visor.showModal();
+                        });
+                    });
+
+                    // Un clic fuera de la foto (en el fondo oscuro) también cierra el visor.
+                    visor.addEventListener('click', function (evento) {
+                        if (evento.target === visor) { visor.close(); }
+                    });
+                })();
+            </script>
+        @endif
 
         @if ($otras->isNotEmpty())
             <section aria-labelledby="otras-categorias" class="mt-16">

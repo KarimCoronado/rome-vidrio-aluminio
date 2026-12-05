@@ -1,13 +1,26 @@
 <x-public-layout title="Inicio">
-    <section class="bg-bloque">
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-            <h1 class="max-w-2xl text-3xl font-semibold text-tinta sm:text-5xl">{{ config('negocio.eslogan') }}</h1>
-            <p class="mt-4 max-w-xl text-cuerpo">{{ config('negocio.descripcion_corta') }}</p>
+    @php
+        $fachada = config('galeria.fachada');
+    @endphp
 
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('tienda') }}" class="rounded-md bg-[var(--acento)] px-6 py-3 text-sm font-semibold text-[var(--marca-oscuro)] transition hover:brightness-95">Cotizar</a>
-                <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="rounded-md border border-linea-fuerte bg-lienzo px-6 py-3 text-sm font-medium text-cuerpo transition hover:bg-realce">Pedir asesoría por WhatsApp</a>
+    <section class="bg-bloque">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
+            <div>
+                <h1 class="max-w-2xl text-3xl font-semibold text-tinta sm:text-5xl">{{ config('negocio.eslogan') }}</h1>
+                <p class="mt-4 max-w-xl text-cuerpo">{{ config('negocio.descripcion_corta') }}</p>
+
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('tienda') }}" class="rounded-md bg-[var(--acento)] px-6 py-3 text-sm font-semibold text-[var(--marca-oscuro)] transition hover:brightness-95">Cotizar</a>
+                    <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="rounded-md border border-linea-fuerte bg-lienzo px-6 py-3 text-sm font-medium text-cuerpo transition hover:bg-realce">Pedir asesoría por WhatsApp</a>
+                </div>
             </div>
+
+            @if ($fachada)
+                {{-- Es la imagen más grande de la página: se pide con prioridad para que la portada no tarde en verse. --}}
+                <img src="{{ asset($fachada['archivo']) }}" alt="{{ $fachada['alt'] }}"
+                    width="{{ $fachada['ancho'] }}" height="{{ $fachada['alto'] }}" fetchpriority="high"
+                    class="h-auto w-full rounded-lg object-cover shadow-md">
+            @endif
         </div>
     </section>
 
@@ -38,7 +51,7 @@
             @foreach ($categorias as $slug => $categoria)
                 <li>
                     <a href="{{ route('tienda.categoria', $slug) }}" class="group block">
-                        <div class="flex aspect-square w-full items-center justify-center rounded-lg bg-bloque text-enfasis">
+                        <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-bloque text-enfasis">
                             <x-categoria-media :slug="$slug" :nombre="$categoria['nombre']" icono-clase="size-14" />
                         </div>
                         <p class="mt-2 text-sm font-medium text-tinta">{{ $categoria['nombre'] }}</p>
