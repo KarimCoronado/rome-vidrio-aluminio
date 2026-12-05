@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\PublicController;
+use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'inicio'])->name('inicio');
@@ -24,4 +25,5 @@ Route::middleware(['auth', 'can:manage-catalog'])
     ->name('admin.')
     ->group(function () {
         Route::view('/', 'admin.index')->name('index');
+        Route::resource('materials', MaterialController::class);
     });

@@ -13,6 +13,11 @@ class Material extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const UNIDADES = [
+        'm²' => 'Metro cuadrado (m²)',
+        'ml' => 'Metro lineal (ml)',
+    ];
+
     protected $fillable = [
         'material_type_id', 'name', 'description',
         'thickness_mm', 'color', 'price', 'price_unit', 'is_active',

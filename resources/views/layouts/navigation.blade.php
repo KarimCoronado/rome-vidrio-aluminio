@@ -14,14 +14,17 @@
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
-                        @can('manage-catalog')
-                    <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.*')">
-                     Administración
                     </x-nav-link>
-                        @endcan
-                    </x-nav-link>
+
+                    @can('manage-catalog')
+                        <x-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')">
+                            Administración
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.materials.index')" :active="request()->routeIs('admin.materials.*')">
+                            Materiales
+                        </x-nav-link>
+                    @endcan
                 </div>
-            </div>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
@@ -70,11 +73,19 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
+            <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @can('manage-catalog')
+                <x-responsive-nav-link :href="route('admin.index')" :active="request()->routeIs('admin.index')">
+                    Administración
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.materials.index')" :active="request()->routeIs('admin.materials.*')">
+                    Materiales
+                </x-responsive-nav-link>
+            @endcan
         </div>
 
         <!-- Responsive Settings Options -->
