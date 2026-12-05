@@ -40,7 +40,7 @@ class Material extends Model
     public function quotes(): BelongsToMany
     {
         return $this->belongsToMany(Quote::class)
-            ->withPivot('width_cm', 'height_cm', 'quantity', 'notes')
+            ->withPivot(Quote::LINEA_COLUMNAS)
             ->withTimestamps();
     }
 

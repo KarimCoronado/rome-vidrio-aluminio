@@ -35,7 +35,7 @@ class Quote extends Model
     public function materials(): BelongsToMany
     {
         return $this->belongsToMany(Material::class)
-            ->withPivot('width_cm', 'height_cm', 'quantity', 'notes')
+            ->withPivot(self::LINEA_COLUMNAS)
             ->withTimestamps();
     }
 
@@ -43,4 +43,12 @@ class Quote extends Model
     {
         return $this->morphMany(Image::class, 'imageable');
     }
+
+    /** Columnas del pivote material_quote que forman una línea de cotización. */
+    public const LINEA_COLUMNAS = [
+        'width_cm', 'height_cm', 'quantity', 'notes',
+        'category', 'shape', 'frame_tone', 'installed',
+        'material_name', 'unit_price', 'price_unit', 'calculation_method',
+        'auto_price', 'confirmed_price', 'subtotal',
+    ];
 }
