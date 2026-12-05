@@ -6,6 +6,7 @@ use App\Models\Material;
 use App\Models\MaterialType;
 use App\Models\Quote;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
