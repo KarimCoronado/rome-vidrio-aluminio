@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [PublicController::class, 'inicio'])->name('inicio');
+Route::get('/tienda', [PublicController::class, 'tienda'])->name('tienda');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
