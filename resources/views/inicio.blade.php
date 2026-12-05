@@ -37,7 +37,7 @@
         <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             @foreach ($categorias as $slug => $categoria)
                 <li>
-                    <a href="{{ route('tienda') }}" class="group block">
+                    <a href="{{ route('tienda.categoria', $slug) }}" class="group block">
                         <div class="flex aspect-square w-full items-center justify-center rounded-lg bg-[var(--marca-suave)] text-[var(--marca)]">
                                                         <x-categoria-media :slug="$slug" :nombre="$categoria['nombre']" icono-clase="size-14" />
                         </div>

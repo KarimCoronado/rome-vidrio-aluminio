@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'inicio'])->name('inicio');
 Route::get('/tienda', [PublicController::class, 'tienda'])->name('tienda');
+Route::get('/tienda/{categoria}', [PublicController::class, 'categoria'])
+    ->where('categoria', '[a-z0-9-]+')
+    ->name('tienda.categoria');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
