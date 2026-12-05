@@ -39,7 +39,7 @@
                 <li>
                     <a href="{{ route('tienda') }}" class="group block">
                         <div class="flex aspect-square w-full items-center justify-center rounded-lg bg-[var(--marca-suave)] text-[var(--marca)]">
-                            <x-categoria-icono :slug="$slug" class="size-14 transition duration-500 group-hover:scale-110" />
+                                                        <x-categoria-media :slug="$slug" :nombre="$categoria['nombre']" icono-clase="size-14" />
                         </div>
                         <p class="mt-2 text-sm font-medium text-gray-900">{{ $categoria['nombre'] }}</p>
                     </a>

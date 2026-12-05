@@ -64,4 +64,13 @@ class PublicPagesTest extends TestCase
             ->assertSee(config('negocio.instagram_url'), false)
             ->assertSee(config('negocio.facebook_url'), false);
     }
+
+    public function test_la_tienda_muestra_la_descripcion_de_una_categoria_si_esta_configurada(): void
+    {
+        config(['catalogo.categorias.espejos.descripcion' => 'Espejos a la medida de tu espacio']);
+
+        $this->get('/tienda')
+            ->assertOk()
+            ->assertSee('Espejos a la medida de tu espacio');
+    }
 }

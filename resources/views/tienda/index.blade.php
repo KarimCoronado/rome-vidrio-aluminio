@@ -27,7 +27,15 @@
                     <article class="group relative">
                         {{-- Cuando el taller entregue la foto, se reemplaza el icono por una <img> con la misma proporción. --}}
                         <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-[var(--marca-suave)] text-[var(--marca)]">
-                            <x-categoria-icono :slug="$slug" class="size-20 transition duration-500 group-hover:scale-110" />
+                                                <article class="group relative">
+                        <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-[var(--marca-suave)] text-[var(--marca)]">
+                            <x-categoria-media :slug="$slug" :nombre="$categoria['nombre']" />
+                        </div>
+
+                        <h2 class="mt-3 text-sm font-medium text-gray-900">{{ $categoria['nombre'] }}</h2>
+                        <p class="mt-1 text-xs text-gray-600">{{ $categoria['descripcion'] ?? 'Hecho a tu medida' }}</p>
+                        <p class="mt-1 text-xs text-gray-400">Cotización disponible pronto</p>
+                    </article>
                         </div>
 
                         <h2 class="mt-3 text-sm font-medium text-gray-900">{{ $categoria['nombre'] }}</h2>
