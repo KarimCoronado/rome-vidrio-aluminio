@@ -130,4 +130,20 @@ class QuoteTest extends TestCase
         $this->assertFalse($cliente->can('delete', $respondida));
         $this->assertFalse($cliente->can('delete', $ajena));
     }
+
+    public function test_la_base_impide_borrar_un_usuario_con_cotizaciones(): void
+    {
+        $user = User::factory()->create();
+        $quote = Quote::factory()->for($user)->create();
+
+        try {
+            $user->delete();
+            $this->fail('La base debía rechazar el borrado del usuario.');
+        } catch (QueryException) {
+            // Es lo esperado: la llave foránea protege las cotizaciones.
+        }
+
+        $this->assertNotNull($user->fresh());
+        $this->assertNotNull($quote->fresh());
+    }
 }
