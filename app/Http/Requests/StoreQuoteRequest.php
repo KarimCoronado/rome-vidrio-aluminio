@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Material;
 use App\Models\Quote;
 use App\Services\Catalogo;
 use App\Services\Cotizador;
+use App\Services\FotosDeCotizacion;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -38,6 +40,8 @@ class StoreQuoteRequest extends FormRequest
 
         return [
             'notes' => ['nullable', 'string', 'max:1000'],
+            'photos' => ['nullable', 'array', 'max:'.FotosDeCotizacion::MAX_FOTOS],
+            'photos.*' => FotosDeCotizacion::REGLAS_DE_ARCHIVO,
             'lines' => ['required', 'array', 'min:1', 'max:'.self::MAX_LINEAS],
             'lines.*' => ['array'],
             'lines.*.category' => ['required', Rule::in(array_keys(Catalogo::categorias()))],
@@ -89,7 +93,7 @@ class StoreQuoteRequest extends FormRequest
     /**
      * Espejos, marcos y policarbonato: hay que dar forma, medidas y material, y marco o instalación según el producto.
      *
-     * @param  Collection<int, \App\Models\Material>  $materiales
+     * @param  Collection<int, Material>  $materiales
      */
     private function revisarLineaConPrecioAutomatico(Validator $validator, int|string $i, array $linea, array $categoria, Collection $materiales): void
     {
@@ -200,6 +204,14 @@ class StoreQuoteRequest extends FormRequest
 
         return [
             'notes.max' => 'Las notas no pueden pasar de 1000 caracteres.',
+            'photos.array' => 'Las fotos no son válidas.',
+            'photos.max' => 'Puedes adjuntar hasta :max fotos por cotización.',
+            'photos.*.file' => 'No pudimos subir una de las fotos. Revisa que sea JPG o PNG y que no pese más de 2 MB.',
+            // Es la regla que salta cuando el archivo pasa de upload_max_filesize: PHP lo descarta antes de que "max" se ejecute.
+            'photos.*.uploaded' => 'No pudimos subir una de las fotos. Revisa que sea JPG o PNG y que no pese más de 2 MB.',
+            'photos.*.image' => 'Solo se aceptan fotos JPG o PNG.',
+            'photos.*.mimes' => 'Solo se aceptan fotos JPG o PNG.',
+            'photos.*.max' => 'Cada foto puede pesar hasta 2 MB.',
             'lines.required' => 'Agrega al menos un producto a la cotización.',
             'lines.array' => 'Los productos de la cotización no son válidos.',
             'lines.min' => 'Agrega al menos un producto a la cotización.',

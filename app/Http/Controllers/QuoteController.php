@@ -7,6 +7,7 @@ use App\Models\Quote;
 use App\Services\AvisosDeCotizacion;
 use App\Services\Catalogo;
 use App\Services\CotizacionService;
+use App\Services\FotosDeCotizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -51,9 +52,15 @@ class QuoteController extends Controller
         ]);
     }
 
-    public function store(StoreQuoteRequest $request, CotizacionService $cotizaciones, AvisosDeCotizacion $avisos): RedirectResponse
+    public function store(StoreQuoteRequest $request, CotizacionService $cotizaciones, FotosDeCotizacion $fotos, AvisosDeCotizacion $avisos): RedirectResponse
     {
-        $quote = $cotizaciones->crear($request->user(), $request->validated());
+        // La cotización y sus fotos se guardan juntas: si algo falla con las fotos, no queda una cotización a medias.
+        $quote = $request->user()->getConnection()->transaction(function () use ($request, $cotizaciones, $fotos) {
+            $quote = $cotizaciones->crear($request->user(), $request->validated());
+            $fotos->guardar($quote, $request->file('photos', []));
+
+            return $quote;
+        });
 
         // Correo de confirmación para el cliente y aviso para el taller (en cola; si fallan, la cotización ya está guardada).
         $avisos->recibida($quote);
@@ -66,7 +73,7 @@ class QuoteController extends Controller
         Gate::authorize('view', $quote);
 
         return view('quotes.show', [
-            'quote' => $quote->loadMissing('lines'),
+            'quote' => $quote->loadMissing('lines', 'images'),
         ]);
     }
 

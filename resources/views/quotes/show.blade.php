@@ -33,6 +33,18 @@
             </div>
         @endif
 
+        @if (session('status') === 'fotos-agregadas')
+            <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">Agregamos las fotos a tu cotización.</div>
+        @elseif (session('status') === 'foto-eliminada')
+            <div role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">Quitamos la foto de tu cotización.</div>
+        @endif
+
+        @if ($errors->any())
+            <div role="alert" class="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+                {{ $errors->first('photos') ?: $errors->first('photos.*') ?: 'Revisa los datos para poder continuar.' }}
+            </div>
+        @endif
+
         <ul class="space-y-3">
             @foreach ($quote->lines as $linea)
                 <li class="rounded-lg bg-lienzo p-5 shadow-sm">
@@ -113,6 +125,8 @@
             </div>
             <p class="mt-2 text-xs text-suave">{{ config('negocio.cotizacion.aviso_precios') }} Ninguna pieza cuesta menos de ${{ number_format((float) config('precios.precio_minimo'), 0) }}.</p>
         </section>
+
+        <x-fotos-cotizacion :quote="$quote" :gestionar="auth()->user()->can('managePhotos', $quote)" />
 
         @if ($quote->response)
             <section class="rounded-lg border border-linea bg-lienzo p-5 shadow-sm">

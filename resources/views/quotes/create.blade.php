@@ -14,7 +14,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('quotes.store') }}" id="form-cotizacion" class="space-y-6">
+        <form method="POST" action="{{ route('quotes.store') }}" id="form-cotizacion" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
             <div id="lineas" class="space-y-4" data-max="{{ $maxLineas }}">
@@ -39,6 +39,13 @@
                 <textarea id="notes" name="notes" rows="3" maxlength="1000"
                     class="mt-1 block w-full rounded-md border border-linea-fuerte bg-lienzo px-3 py-2 text-sm text-tinta shadow-sm focus:border-enfasis focus:outline-none focus:ring-1 focus:ring-enfasis">{{ $notas }}</textarea>
                 <p class="mt-1 text-sm text-red-700">{{ $errors->first('notes') }}</p>
+            </div>
+
+            <div>
+                <x-campo-fotos />
+                @if ($errors->any())
+                    <p class="mt-1 text-xs text-suave">Si volviste a este formulario por un error, elige otra vez tus fotos: el navegador no las conserva por seguridad.</p>
+                @endif
             </div>
 
             <p class="text-sm text-suave">

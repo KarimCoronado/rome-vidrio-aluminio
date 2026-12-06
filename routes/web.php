@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\QuotePhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'inicio'])->name('inicio');
@@ -24,6 +25,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'create', 'store', 'show', 'destroy'])
         ->parameters(['cotizaciones' => 'quote'])
         ->names('quotes');
+
+    // Fotos de una cotización (disco privado). El detalle abre también las de cotizaciones canceladas:
+    // QuotePolicy decide quién las ve (el administrador sí; el cliente que canceló, no).
+    Route::controller(QuotePhotoController::class)
+        ->prefix('cotizaciones/{quote}/fotos')
+        ->name('quotes.photos.')
+        ->scopeBindings()
+        ->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::get('{image}', 'show')->withTrashed()->name('show');
+            Route::get('{image}/descargar', 'download')->withTrashed()->name('download');
+            Route::delete('{image}', 'destroy')->name('destroy');
+        });
 });
 
 Route::middleware('auth')->group(function () {

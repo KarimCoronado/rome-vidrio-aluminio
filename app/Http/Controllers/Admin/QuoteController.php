@@ -64,7 +64,7 @@ class QuoteController extends Controller
     {
         Gate::authorize('view', $quote);
 
-        $quote->load(['user', 'lines']);
+        $quote->load(['user', 'lines', 'images']);
 
         // Si la revisión falló, el formulario vuelve con lo que se escribió; si no, con lo guardado.
         $precios = [];

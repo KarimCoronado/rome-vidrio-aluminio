@@ -71,6 +71,8 @@
             @endif
         </section>
 
+        <x-fotos-cotizacion :quote="$quote" />
+
         <form method="POST" action="{{ route('admin.quotes.update', $quote) }}" class="space-y-6">
             @csrf
             <input type="hidden" name="_method" value="PUT">
