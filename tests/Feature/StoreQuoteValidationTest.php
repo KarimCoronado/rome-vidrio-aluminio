@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\ConCatalogoDePrueba;
 use Tests\TestCase;
@@ -39,12 +40,12 @@ class StoreQuoteValidationTest extends TestCase
         return array_map(fn ($valor) => is_string($valor) && isset($materiales[$valor]) ? $materiales[$valor] : $valor, $cambios);
     }
 
-    private function enviar(array $lineas): \Illuminate\Testing\TestResponse
+    private function enviar(array $lineas): TestResponse
     {
         return $this->post(route('quotes.store'), ['lines' => $lineas]);
     }
 
-    private function assertRechazada(\Illuminate\Testing\TestResponse $respuesta, string $campo): void
+    private function assertRechazada(TestResponse $respuesta, string $campo): void
     {
         $respuesta->assertSessionHasErrors($campo);
         $this->assertSame(0, Quote::count(), 'No debía guardarse la cotización.');

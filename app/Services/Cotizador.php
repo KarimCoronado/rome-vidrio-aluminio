@@ -37,8 +37,7 @@ class Cotizador
         private readonly array $preciosMarcoPorMetro,
         private readonly float $sobranteMarcoPorLadoCm,
         private readonly float $precioMinimo,
-    ) {
-    }
+    ) {}
 
     public static function desdeConfig(): self
     {

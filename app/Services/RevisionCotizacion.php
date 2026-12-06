@@ -13,9 +13,7 @@ use App\Models\Quote;
  */
 class RevisionCotizacion
 {
-    public function __construct(private readonly Cotizador $cotizador)
-    {
-    }
+    public function __construct(private readonly Cotizador $cotizador) {}
 
     /**
      * @param  array{status: string, response?: string|null, lines?: array<int|string, array{confirmed_price?: string|float|int|null}>|null}  $datos  Ya validados por UpdateQuoteRequest.

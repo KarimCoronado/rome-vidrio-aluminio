@@ -17,9 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CotizacionService
 {
-    public function __construct(private readonly Cotizador $cotizador)
-    {
-    }
+    public function __construct(private readonly Cotizador $cotizador) {}
 
     /**
      * @param  array{notes?: string|null, lines: array<int|string, array<string, mixed>>}  $datos  Datos ya validados por StoreQuoteRequest.

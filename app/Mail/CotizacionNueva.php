@@ -20,9 +20,7 @@ class CotizacionNueva extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Quote $quote)
-    {
-    }
+    public function __construct(public Quote $quote) {}
 
     public function envelope(): Envelope
     {

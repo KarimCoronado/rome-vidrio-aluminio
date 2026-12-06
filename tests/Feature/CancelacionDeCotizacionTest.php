@@ -63,7 +63,7 @@ class CancelacionDeCotizacionTest extends TestCase
         $this->assertSame(1, $guardada->lines()->count());
     }
 
-    public function test_las_canceladas_no_salen_en_las_consultas_normales_pero_si_con_withTrashed(): void
+    public function test_las_canceladas_no_salen_en_las_consultas_normales_pero_si_con_with_trashed(): void
     {
         $quote = $this->cotizacion();
 
