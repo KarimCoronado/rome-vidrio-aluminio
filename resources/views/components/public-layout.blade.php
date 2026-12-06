@@ -17,8 +17,8 @@
         ['texto' => 'Tienda', 'url' => route('tienda'), 'activo' => request()->routeIs('tienda')],
     ];
 
-    // Si existe public/images/logo.png se muestra en el encabezado; si no, el nombre en texto.
-    $logo = file_exists(public_path('images/logo.png')) ? asset('images/logo.png') : null;
+    // Logotipo que va junto al nombre del negocio (se configura en config/negocio.php).
+    $logo = config('negocio.logos.encabezado');
 @endphp
 
 <!DOCTYPE html>
@@ -65,13 +65,14 @@
 </head>
 <body class="flex min-h-screen flex-col bg-lienzo font-marca text-tinta antialiased">
     <header class="border-b border-linea-suave">
-        <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('inicio') }}" class="flex items-center" aria-label="{{ config('negocio.nombre') }}: inicio">
+        <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+            <a href="{{ route('inicio') }}" class="flex items-center gap-2 sm:gap-3" aria-label="{{ config('negocio.nombre') }}: inicio">
                 @if ($logo)
-                    <img src="{{ $logo }}" alt="{{ config('negocio.nombre') }}" class="h-10 w-auto">
-                @else
-                    <span class="text-sm font-semibold leading-tight tracking-tight text-enfasis sm:text-base">{{ config('negocio.nombre') }}</span>
+                    {{-- Decorativo: el nombre del negocio ya está escrito al lado, por eso alt vacío. --}}
+                    <img src="{{ asset($logo['archivo']) }}" alt="" width="{{ $logo['ancho'] }}" height="{{ $logo['alto'] }}"
+                        class="h-8 w-auto dark:invert sm:h-9">
                 @endif
+                <span class="text-sm font-semibold leading-tight tracking-tight text-enfasis sm:text-base">{{ config('negocio.nombre') }}</span>
             </a>
 
             <nav aria-label="Principal" class="hidden md:block">

@@ -1,11 +1,17 @@
 <x-public-layout title="Inicio">
     @php
         $fachada = config('galeria.fachada');
+        $logoPortada = config('negocio.logos.portada');
     @endphp
 
     <section class="bg-bloque">
         <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
             <div>
+                @if ($logoPortada)
+                    <img src="{{ asset($logoPortada['archivo']) }}" alt="{{ $logoPortada['alt'] }}"
+                        width="{{ $logoPortada['ancho'] }}" height="{{ $logoPortada['alto'] }}"
+                        class="mb-6 h-auto w-28 dark:invert sm:w-36">
+                @endif
                 <h1 class="max-w-2xl text-3xl font-semibold text-tinta sm:text-5xl">{{ config('negocio.eslogan') }}</h1>
                 <p class="mt-4 max-w-xl text-cuerpo">{{ config('negocio.descripcion_corta') }}</p>
 

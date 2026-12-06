@@ -83,4 +83,24 @@ return [
     'whatsapp_url' => 'https://wa.me/'.$whatsapp.'?text='.rawurlencode($mensajeWhatsapp),
     'maps_url' => 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($direccion),
     'maps_embed_url' => 'https://maps.google.com/maps?q='.rawurlencode($direccion).'&output=embed',
+
+    /*
+     * Logotipos (archivos en public/images/logo). Son negros con fondo transparente; en modo oscuro
+     * las vistas los invierten a blanco. "encabezado" va junto al nombre en la barra superior y
+     * "portada" arriba del lema de la página de inicio. Si cambias un archivo, actualiza ancho y alto.
+     */
+    'logos' => [
+        'encabezado' => [
+            'archivo' => 'images/logo/rome-encabezado.png',
+            'alt' => 'Logotipo de ROME Diseño y Arquitectura',
+            'ancho' => 320,
+            'alto' => 146,
+        ],
+        'portada' => [
+            'archivo' => 'images/logo/rome-portada.png',
+            'alt' => 'Logotipo de ROME Diseño y Arquitectura',
+            'ancho' => 400,
+            'alto' => 566,
+        ],
+    ],
 ];

@@ -73,4 +73,37 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Espejos a la medida de tu espacio');
     }
+
+    public function test_el_encabezado_muestra_el_logo_junto_al_nombre_del_negocio(): void
+    {
+        $logo = config('negocio.logos.encabezado');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(asset($logo['archivo']), false)
+            ->assertSee(config('negocio.nombre'));
+    }
+
+    public function test_el_inicio_muestra_el_logo_grande_arriba_del_lema(): void
+    {
+        $logo = config('negocio.logos.portada');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($logo['alt'])
+            ->assertSeeInOrder([asset($logo['archivo']), config('negocio.eslogan')], false);
+    }
+
+    public function test_los_logos_existen_y_miden_lo_que_dice_la_configuracion(): void
+    {
+        foreach (config('negocio.logos') as $nombre => $logo) {
+            $ruta = public_path($logo['archivo']);
+
+            $this->assertFileExists($ruta, "Falta el logo «{$nombre}».");
+
+            [$ancho, $alto] = getimagesize($ruta);
+
+            $this->assertSame([$logo['ancho'], $logo['alto']], [$ancho, $alto], "Medidas del logo «{$nombre}».");
+        }
+    }
 }
