@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Notifications\MensajesDeCuenta;
 use App\Services\Cotizador;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -23,5 +26,9 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! $this->app->isProduction());
 
         Gate::define('manage-catalog', fn (User $user) => $user->isAdmin());
+
+        // Los correos de cuenta que manda Laravel (confirmar correo y restablecer contraseña) salen en español y con el diseño de ROME.
+        VerifyEmail::toMailUsing(fn (object $usuario, string $url) => MensajesDeCuenta::verificacion($usuario, $url));
+        ResetPassword::toMailUsing(fn (object $usuario, string $token) => MensajesDeCuenta::restablecer($usuario, $token));
     }
 }

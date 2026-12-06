@@ -55,6 +55,61 @@ class QuoteLine extends Model
         return $this->belongsTo(Material::class)->withTrashed();
     }
 
+    /** Nombre del producto tal como lo ve el cliente: "Espejos", "Mosquiteros"... */
+    public function producto(): string
+    {
+        return (string) (config('catalogo.categorias')[$this->category]['nombre'] ?? $this->category);
+    }
+
+    /** Medidas en palabras: "100 × 50 cm" o "diámetro 80 cm". Null si no se capturaron. */
+    public function medidas(): ?string
+    {
+        if (! $this->width_cm) {
+            return null;
+        }
+
+        return match ($this->shape) {
+            'circulo' => "diámetro {$this->width_cm} cm",
+            'cuadrado' => "{$this->width_cm} × {$this->width_cm} cm",
+            default => "{$this->width_cm} × {$this->height_cm} cm",
+        };
+    }
+
+    /**
+     * Lo que se pidió, en frases cortas (material, medidas, forma, marco, instalación), para los correos.
+     * Los productos con asesor no tienen material ni forma: solo muestran las medidas aproximadas.
+     *
+     * @return list<string>
+     */
+    public function detalles(): array
+    {
+        $detalles = [];
+
+        if ($this->material_name) {
+            $detalles[] = $this->material_name;
+        }
+
+        if ($medidas = $this->medidas()) {
+            $detalles[] = ($this->material_name ? 'Medidas: ' : 'Medidas aproximadas: ').$medidas;
+        }
+
+        if ($this->material_name && $this->shape) {
+            $detalles[] = 'Forma: '.(config('catalogo.formas')[$this->shape] ?? $this->shape);
+        }
+
+        if ($this->frame_line) {
+            $marco = config('precios.marcos')[$this->frame_line]['nombre'] ?? $this->frame_line;
+            $tono = mb_strtolower((string) (config('catalogo.tonos_marco')[$this->frame_tone] ?? $this->frame_tone));
+            $detalles[] = "Marco: {$marco}, {$tono}";
+        }
+
+        if ($this->installed) {
+            $detalles[] = 'Instalación incluida';
+        }
+
+        return $detalles;
+    }
+
     /** Precio por pieza: el que confirmó el taller o, mientras no lo confirme, el sugerido. Null si no hay ninguno. */
     public function precioUnitario(): ?string
     {

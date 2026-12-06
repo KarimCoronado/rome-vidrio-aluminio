@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateQuoteRequest;
 use App\Models\Quote;
+use App\Services\AvisosDeCotizacion;
 use App\Services\RevisionCotizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,9 +88,16 @@ class QuoteController extends Controller
         ]);
     }
 
-    public function update(UpdateQuoteRequest $request, Quote $quote, RevisionCotizacion $revision): RedirectResponse
+    public function update(UpdateQuoteRequest $request, Quote $quote, RevisionCotizacion $revision, AvisosDeCotizacion $avisos): RedirectResponse
     {
+        $estabaRespondida = $quote->status === 'respondida';
+
         $revision->aplicar($quote, $request->validated());
+
+        // Se avisa al cliente solo la vez que la cotización pasa a "respondida", no en cada cambio que se guarde después.
+        if (! $estabaRespondida && $quote->status === 'respondida') {
+            $avisos->respondida($quote);
+        }
 
         return redirect()
             ->route('admin.quotes.show', $quote)

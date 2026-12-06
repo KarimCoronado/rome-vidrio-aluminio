@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreQuoteRequest;
 use App\Models\Quote;
+use App\Services\AvisosDeCotizacion;
 use App\Services\Catalogo;
 use App\Services\CotizacionService;
 use Illuminate\Http\RedirectResponse;
@@ -50,9 +51,12 @@ class QuoteController extends Controller
         ]);
     }
 
-    public function store(StoreQuoteRequest $request, CotizacionService $cotizaciones): RedirectResponse
+    public function store(StoreQuoteRequest $request, CotizacionService $cotizaciones, AvisosDeCotizacion $avisos): RedirectResponse
     {
         $quote = $cotizaciones->crear($request->user(), $request->validated());
+
+        // Correo de confirmación para el cliente y aviso para el taller (en cola; si fallan, la cotización ya está guardada).
+        $avisos->recibida($quote);
 
         return redirect()->route('quotes.show', $quote)->with('status', 'cotizacion-enviada');
     }

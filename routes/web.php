@@ -17,7 +17,7 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Cotizaciones del cliente. "verified" no estorba hoy y exigirá el correo confirmado cuando se active la verificación.
+// Cotizaciones del cliente: hay que haber iniciado sesión y confirmado el correo (User implementa MustVerifyEmail).
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('cotizaciones', QuoteController::class)
         ->only(['index', 'create', 'store', 'show', 'destroy'])
@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth', 'can:manage-catalog'])
+Route::middleware(['auth', 'verified', 'can:manage-catalog'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
