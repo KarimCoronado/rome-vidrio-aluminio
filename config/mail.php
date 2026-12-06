@@ -49,6 +49,14 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Correo por la API HTTPS de Brevo (App\Mail\Transport\BrevoTransport). Es el que se usa en Railway,
+        // que bloquea SMTP. Se activa con MAIL_MAILER=brevo y la clave de BREVO_API_KEY.
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+            'timeout' => 10,
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

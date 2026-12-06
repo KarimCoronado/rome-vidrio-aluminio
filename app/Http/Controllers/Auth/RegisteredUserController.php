@@ -42,7 +42,10 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
+        // El correo de verificación sale con este evento. Si el proveedor de correo falla, la cuenta ya está creada:
+        // se reporta el error y se sigue, para que registrarse no dependa del correo (el aviso de verificación
+        // permite pedirlo otra vez).
+        rescue(fn () => event(new Registered($user)), report: true);
 
         Auth::login($user);
 

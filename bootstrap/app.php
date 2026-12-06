@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // En Railway la aplicación está detrás de un proxy que termina el HTTPS y cambia de dirección, así que
+        // no hay una IP fija que listar: se confía en él. Sin esto los enlaces saldrían con http:// y todos los
+        // visitantes tendrían la misma IP (la del proxy), con lo que el límite de intentos de inicio de sesión
+        // bloquearía a todos a la vez.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
