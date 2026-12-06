@@ -28,7 +28,7 @@ class UpdateQuoteRequest extends FormRequest
         $minimo = (float) config('precios.precio_minimo');
 
         return [
-            'status' => ['required', 'string', 'in:'.implode(',', array_keys(Quote::ESTADOS))],
+            'status' => ['required', 'string', 'in:'.implode(',', array_keys(Quote::ESTADOS_DE_REVISION))],
             'response' => ['nullable', 'string', 'max:'.self::MAX_RESPUESTA, 'required_if:status,respondida'],
             'lines' => ['nullable', 'array'],
             'lines.*' => ['array'],

@@ -70,7 +70,8 @@ class QuoteController extends Controller
     {
         Gate::authorize('delete', $quote);
 
-        $quote->delete();
+        // Para el cliente la cotización se elimina; el taller la conserva como "cancelada".
+        $quote->cancelar();
 
         return redirect()->route('quotes.index')->with('status', 'cotizacion-eliminada');
     }

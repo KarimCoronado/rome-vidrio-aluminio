@@ -56,8 +56,8 @@ class ProfileController extends Controller
                 'password' => 'No puedes eliminar la única cuenta de administrador.',
             ])->errorBag('userDeletion');
         }
-        // Las cotizaciones son el registro del taller: borrar la cuenta las borraría en cascada.
-        if ($user->quotes()->exists()) {
+        // Las cotizaciones son el registro del taller, también las canceladas (borrado lógico): la base no deja borrar al dueño.
+        if ($user->quotes()->withTrashed()->exists()) {
             throw ValidationException::withMessages([
                 'password' => 'No puedes eliminar tu cuenta mientras tengas cotizaciones. Contacta al taller para gestionarlo.',
             ])->errorBag('userDeletion');

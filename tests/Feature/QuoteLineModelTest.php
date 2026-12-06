@@ -56,16 +56,27 @@ class QuoteLineModelTest extends TestCase
         $this->assertSame('semi_lujo', $linea->fresh()->frame_line);
     }
 
-    public function test_al_borrar_una_cotizacion_se_borran_sus_lineas(): void
+    public function test_al_borrar_definitivamente_una_cotizacion_se_borran_sus_lineas(): void
     {
         $quote = Quote::factory()->create();
         QuoteLine::factory()->count(2)->for($quote)->create();
         $otra = QuoteLine::factory()->create();
 
-        $quote->delete();
+        $quote->forceDelete();
 
         $this->assertSame(0, QuoteLine::where('quote_id', $quote->id)->count());
         $this->assertNotNull($otra->fresh());
+    }
+
+    public function test_al_cancelar_una_cotizacion_sus_lineas_se_conservan(): void
+    {
+        $quote = Quote::factory()->create();
+        QuoteLine::factory()->count(2)->for($quote)->create();
+
+        $quote->cancelar();
+
+        $this->assertSame(2, QuoteLine::where('quote_id', $quote->id)->count());
+        $this->assertSame(2, Quote::withTrashed()->findOrFail($quote->id)->lines()->count());
     }
 
     public function test_el_material_de_una_linea_no_se_puede_eliminar_definitivamente(): void

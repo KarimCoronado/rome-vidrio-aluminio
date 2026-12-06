@@ -41,8 +41,10 @@ Route::middleware(['auth', 'can:manage-catalog'])
         Route::resource('materials', MaterialController::class);
 
         // El taller revisa y responde las cotizaciones, pero no las borra: son el registro de lo que piden los clientes.
+        // El detalle también abre las canceladas (solo lectura); revisar una cancelada da 404.
         Route::resource('cotizaciones', AdminQuoteController::class)
             ->only(['index', 'show', 'update'])
+            ->withTrashed(['show'])
             ->parameters(['cotizaciones' => 'quote'])
             ->names('quotes');
     });

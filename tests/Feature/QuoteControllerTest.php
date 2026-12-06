@@ -331,8 +331,11 @@ class QuoteControllerTest extends TestCase
             ->assertRedirect(route('quotes.index'))
             ->assertSessionHas('status', 'cotizacion-eliminada');
 
-        $this->assertModelMissing($quote);
-        $this->assertSame(0, QuoteLine::count());
+        // Para el cliente ya no existe, pero el taller la conserva: borrado lógico, estado cancelada y líneas intactas.
+        $this->assertSoftDeleted($quote);
+        $this->assertSame('cancelada', Quote::withTrashed()->findOrFail($quote->id)->status);
+        $this->assertSame(2, QuoteLine::count());
+        $this->assertSame(0, Quote::count());
     }
 
     public function test_el_listado_avisa_que_la_cotizacion_se_elimino(): void

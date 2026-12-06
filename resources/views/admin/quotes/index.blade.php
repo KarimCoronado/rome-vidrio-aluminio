@@ -3,6 +3,7 @@
         ['clave' => null, 'texto' => 'Todas', 'cantidad' => array_sum($conteos)],
         ['clave' => 'pendiente', 'texto' => 'Pendientes', 'cantidad' => $conteos['pendiente'] ?? 0],
         ['clave' => 'respondida', 'texto' => 'Respondidas', 'cantidad' => $conteos['respondida'] ?? 0],
+        ['clave' => 'cancelada', 'texto' => 'Canceladas', 'cantidad' => $conteos['cancelada'] ?? 0],
     ];
 @endphp
 
@@ -69,6 +70,9 @@
                                     <p class="mt-0.5 text-sm text-suave">
                                         {{ $quote->created_at->format('d/m/Y H:i') }} · {{ $quote->lines_count }} {{ (int) $quote->lines_count === 1 ? 'producto' : 'productos' }}
                                     </p>
+                                    @if ($quote->trashed())
+                                        <p class="mt-0.5 text-sm text-suave">El cliente la canceló el {{ $quote->deleted_at->format('d/m/Y H:i') }}.</p>
+                                    @endif
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -83,7 +87,7 @@
                                     </p>
 
                                     <a href="{{ route('admin.quotes.show', $quote) }}"
-                                        class="rounded-md border-2 border-enfasis px-4 py-1.5 text-sm font-semibold text-enfasis transition hover:bg-enfasis hover:text-boton-texto">Revisar</a>
+                                        class="rounded-md border-2 border-enfasis px-4 py-1.5 text-sm font-semibold text-enfasis transition hover:bg-enfasis hover:text-boton-texto">{{ $quote->trashed() ? 'Ver' : 'Revisar' }}</a>
                                 </div>
                             </div>
                         </li>

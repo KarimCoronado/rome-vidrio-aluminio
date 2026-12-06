@@ -4,8 +4,10 @@
     $tonos = config('catalogo.tonos_marco');
     $marcos = config('precios.marcos');
     $minimo = (float) config('precios.precio_minimo');
+    // Las que el cliente canceló solo se consultan: el formulario se ve, pero apagado y sin botón de guardar.
+    $opcionesDeEstado = $cancelada ? \App\Models\Quote::ESTADOS : \App\Models\Quote::ESTADOS_DE_REVISION;
     $dinero = fn ($monto) => '$'.number_format((float) $monto, 2);
-    $entrada = 'mt-1 block w-full rounded-md border border-linea-fuerte bg-lienzo px-3 py-2 text-sm text-tinta shadow-sm focus:border-enfasis focus:outline-none focus:ring-1 focus:ring-enfasis';
+    $entrada = 'mt-1 block w-full rounded-md border border-linea-fuerte bg-lienzo px-3 py-2 text-sm text-tinta shadow-sm focus:border-enfasis focus:outline-none focus:ring-1 focus:ring-enfasis disabled:cursor-not-allowed disabled:bg-bloque disabled:text-suave';
 @endphp
 
 <x-app-layout :title="'Cotización '.$quote->folio()">
@@ -16,6 +18,9 @@
                 <p class="mt-1 flex flex-wrap items-center gap-3 text-sm text-suave">
                     <x-estado-cotizacion :estado="$quote->status" />
                     <span>Enviada el {{ $quote->created_at->format('d/m/Y H:i') }}</span>
+                    @if ($cancelada)
+                        <span>Cancelada el {{ $quote->deleted_at->format('d/m/Y H:i') }}</span>
+                    @endif
                 </p>
             </div>
 
@@ -33,6 +38,13 @@
         @if ($errors->any())
             <div role="alert" class="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
                 Revisa los campos marcados en rojo para poder guardar.
+            </div>
+        @endif
+
+        @if ($cancelada)
+            <div role="status" class="rounded-lg border border-gray-300 bg-gray-100 p-4 text-sm text-gray-900">
+                <p class="font-semibold">El cliente canceló esta cotización.</p>
+                <p class="mt-1">Se conserva como registro de lo que pidió. Ya no se puede revisar ni responder.</p>
             </div>
         @endif
 
@@ -63,6 +75,7 @@
             @csrf
             <input type="hidden" name="_method" value="PUT">
 
+            <fieldset class="m-0 min-w-0 space-y-6 border-0 p-0" {{ $cancelada ? 'disabled' : '' }}>
             <ul class="space-y-3">
                 @foreach ($quote->lines as $linea)
                     <li class="rounded-lg bg-lienzo p-5 shadow-sm">
@@ -121,14 +134,14 @@
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-sm text-suave">$</span>
                                 <input id="precio-{{ $linea->id }}" name="lines[{{ $linea->id }}][confirmed_price]" type="number" inputmode="decimal" step="0.01"
                                     min="{{ $minimo }}" max="999999.99" value="{{ $precios[$linea->id] }}" placeholder="Sin precio"
-                                    class="block w-full rounded-md border border-linea-fuerte bg-lienzo py-2 pe-3 ps-7 text-sm text-tinta shadow-sm focus:border-enfasis focus:outline-none focus:ring-1 focus:ring-enfasis">
+                                    class="block w-full rounded-md border border-linea-fuerte bg-lienzo py-2 pe-3 ps-7 text-sm text-tinta shadow-sm focus:border-enfasis focus:outline-none focus:ring-1 focus:ring-enfasis disabled:cursor-not-allowed disabled:bg-bloque disabled:text-suave">
                             </div>
                             <p class="mt-1 text-sm text-red-700">{{ $errors->first('lines.'.$linea->id.'.confirmed_price') }}</p>
 
                             <p class="mt-1 text-xs text-suave">
                                 @if ($linea->auto_price !== null)
                                     Precio sugerido por el sistema: {{ $dinero($linea->auto_price) }} por pieza.
-                                    @if ($linea->confirmed_price === null)
+                                    @if ($linea->confirmed_price === null && ! $cancelada)
                                         Si lo dejas vacío, el cliente ve este precio como sugerido.
                                     @endif
                                 @else
@@ -166,18 +179,23 @@
 
                 <label for="status" class="mt-4 block text-sm font-medium text-tinta">Estado</label>
                 <select id="status" name="status" class="{{ $entrada }} sm:max-w-xs">
-                    @foreach (\App\Models\Quote::ESTADOS as $clave => $nombre)
+                    @foreach ($opcionesDeEstado as $clave => $nombre)
                         <option value="{{ $clave }}" {{ $estado === $clave ? 'selected' : '' }}>{{ $nombre }}</option>
                     @endforeach
                 </select>
                 <p class="mt-1 text-sm text-red-700">{{ $errors->first('status') }}</p>
-                <p class="mt-1 text-xs text-suave">Al marcarla como «Respondida» el cliente ve tu mensaje y los precios confirmados en su cuenta.</p>
+                @if (! $cancelada)
+                    <p class="mt-1 text-xs text-suave">Al marcarla como «Respondida» el cliente ve tu mensaje y los precios confirmados en su cuenta.</p>
+                @endif
 
                 <div class="mt-5 flex flex-wrap items-center gap-4">
-                    <button type="submit" class="rounded-md bg-boton px-6 py-3 text-sm font-semibold text-boton-texto transition hover:bg-boton-hover">Guardar cambios</button>
+                    @if (! $cancelada)
+                        <button type="submit" class="rounded-md bg-boton px-6 py-3 text-sm font-semibold text-boton-texto transition hover:bg-boton-hover">Guardar cambios</button>
+                    @endif
                     <a href="{{ route('admin.quotes.index') }}" class="text-sm text-suave underline transition hover:text-tinta">Volver al listado</a>
                 </div>
             </section>
+            </fieldset>
         </form>
 
         @if ($anteriores->isNotEmpty())

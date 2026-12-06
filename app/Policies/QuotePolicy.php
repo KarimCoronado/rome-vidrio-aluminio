@@ -24,7 +24,8 @@ class QuotePolicy
 
     public function update(User $user, Quote $quote): bool
     {
-        return $user->isAdmin();
+        // Una cotización cancelada es solo registro: ya no se revisa ni se responde.
+        return $user->isAdmin() && ! $quote->trashed();
     }
 
     public function delete(User $user, Quote $quote): bool

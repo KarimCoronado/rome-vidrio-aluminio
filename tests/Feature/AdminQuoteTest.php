@@ -166,7 +166,7 @@ class AdminQuoteTest extends TestCase
 
         $this->actingAs($this->admin)
             ->get(route('admin.quotes.index'))
-            ->assertViewHas('conteos', ['pendiente' => 2, 'respondida' => 1]);
+            ->assertViewHas('conteos', ['pendiente' => 2, 'respondida' => 1, 'cancelada' => 0]);
     }
 
     public function test_se_busca_por_nombre_correo_o_folio(): void

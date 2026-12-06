@@ -135,7 +135,7 @@
             </p>
 
             @can('delete', $quote)
-                <form method="POST" action="{{ route('quotes.destroy', $quote) }}" onsubmit="return confirm('¿Eliminar esta cotización? No se puede deshacer.')">
+                <form method="POST" action="{{ route('quotes.destroy', $quote) }}" onsubmit="return confirm('¿Eliminar esta cotización? Desaparecerá de tu lista y el taller la conservará como cancelada.')">
                     @csrf
                     <input type="hidden" name="_method" value="DELETE">
                     <button type="submit" class="text-sm text-red-700 underline transition hover:text-red-900">Eliminar cotización</button>

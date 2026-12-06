@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Quote extends Model
 {
     /** @use HasFactory<QuoteFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * Solo lo que captura el cliente. user_id, status, total y response los asigna
@@ -21,11 +22,17 @@ class Quote extends Model
      */
     protected $fillable = ['notes'];
 
-    /** Estados de una cotización: pendiente hasta que el taller la responde. */
-    public const ESTADOS = [
+    /** Estados que el taller puede elegir al revisar una cotización: pendiente hasta que la responde. */
+    public const ESTADOS_DE_REVISION = [
         'pendiente' => 'Pendiente',
         'respondida' => 'Respondida',
     ];
+
+    /**
+     * Todos los estados que puede tener una cotización. "Cancelada" no se elige: es lo que queda
+     * cuando el cliente borra su cotización (ver cancelar()).
+     */
+    public const ESTADOS = self::ESTADOS_DE_REVISION + ['cancelada' => 'Cancelada'];
 
     protected function casts(): array
     {
@@ -38,6 +45,19 @@ class Quote extends Model
     public function folio(): string
     {
         return 'COT-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * El cliente borra su cotización: desaparece de su cuenta, pero el taller la conserva con estado
+     * "cancelada" (borrado lógico) para tener el registro de lo que se pidió. Las líneas y las fotos se quedan.
+     */
+    public function cancelar(): void
+    {
+        $this->getConnection()->transaction(function () {
+            // El estado se guarda antes: el borrado lógico solo escribe la fecha de borrado.
+            $this->forceFill(['status' => 'cancelada'])->save();
+            $this->delete();
+        });
     }
 
     public function user(): BelongsTo

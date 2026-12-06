@@ -14,7 +14,8 @@ use Illuminate\View\View;
 /**
  * Cotizaciones de todos los clientes, para el taller. Las rutas ya exigen ser administrador
  * (can:manage-catalog); aquí además se consulta la QuotePolicy en cada acción sobre una cotización.
- * El taller no borra cotizaciones: son el registro de lo que ha pedido cada cliente.
+ * El taller no borra cotizaciones: son el registro de lo que ha pedido cada cliente. Las que el cliente
+ * borró (canceladas, borrado lógico) también aparecen aquí, solo para consulta.
  */
 class QuoteController extends Controller
 {
@@ -24,7 +25,7 @@ class QuoteController extends Controller
         $estado = is_string($estado) && isset(Quote::ESTADOS[$estado]) ? $estado : null;
         $buscar = trim((string) $request->query('buscar', ''));
 
-        $quotes = Quote::query()
+        $quotes = Quote::withTrashed()
             ->with('user:id,name,email')
             ->withCount('lines')
             ->when($estado, fn ($consulta) => $consulta->where('status', $estado))
@@ -47,7 +48,7 @@ class QuoteController extends Controller
 
         $conteos = [];
         foreach (array_keys(Quote::ESTADOS) as $clave) {
-            $conteos[$clave] = Quote::where('status', $clave)->count();
+            $conteos[$clave] = Quote::withTrashed()->where('status', $clave)->count();
         }
 
         return view('admin.quotes.index', [
@@ -74,8 +75,9 @@ class QuoteController extends Controller
             'quote' => $quote,
             'precios' => $precios,
             'estado' => old('status', $quote->status),
+            'cancelada' => $quote->trashed(),
             'respuesta' => old('response', $quote->response),
-            'anteriores' => Quote::where('user_id', $quote->user_id)
+            'anteriores' => Quote::withTrashed()->where('user_id', $quote->user_id)
                 ->whereKeyNot($quote->id)
                 ->withCount('lines')
                 ->latest()

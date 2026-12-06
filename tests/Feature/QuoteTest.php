@@ -31,9 +31,14 @@ class QuoteTest extends TestCase
         $this->assertSame('COT-12345', (new Quote)->forceFill(['id' => 12345])->folio());
     }
 
-    public function test_los_estados_de_una_cotizacion_son_pendiente_y_respondida(): void
+    public function test_los_estados_de_una_cotizacion_son_pendiente_respondida_y_cancelada(): void
     {
-        $this->assertSame(['pendiente', 'respondida'], array_keys(Quote::ESTADOS));
+        $this->assertSame(['pendiente', 'respondida', 'cancelada'], array_keys(Quote::ESTADOS));
+    }
+
+    public function test_el_taller_solo_elige_entre_pendiente_y_respondida(): void
+    {
+        $this->assertSame(['pendiente', 'respondida'], array_keys(Quote::ESTADOS_DE_REVISION));
     }
 
     public function test_un_tipo_de_material_tiene_muchos_materiales(): void
@@ -142,6 +147,16 @@ class QuoteTest extends TestCase
         $this->assertTrue($cliente->can('delete', $pendiente));
         $this->assertFalse($cliente->can('delete', $respondida));
         $this->assertFalse($cliente->can('delete', $ajena));
+    }
+
+    public function test_el_admin_no_puede_revisar_una_cotizacion_cancelada(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $cancelada = Quote::factory()->cancelada()->create();
+
+        $this->assertTrue($cancelada->trashed());
+        $this->assertFalse($admin->can('update', $cancelada));
+        $this->assertTrue($admin->can('view', $cancelada));
     }
 
     public function test_la_base_impide_borrar_un_usuario_con_cotizaciones(): void
