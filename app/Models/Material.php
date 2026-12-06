@@ -47,6 +47,25 @@ class Material extends Model
             ->where('price_unit', 'm²');
     }
 
+    /**
+     * Nombre completo para elegirlo o copiarlo a una cotización: "Vidrio claro 6 mm Transparente".
+     * El espesor se omite si no lo tiene y el color si el nombre ya lo dice ("Policarbonato azul").
+     */
+    public function etiqueta(): string
+    {
+        $partes = [$this->name];
+
+        if ($this->thickness_mm !== null) {
+            $partes[] = rtrim(rtrim(number_format((float) $this->thickness_mm, 2, '.', ''), '0'), '.').' mm';
+        }
+
+        if ($this->color !== null && ! str_contains(mb_strtolower($this->name), mb_strtolower($this->color))) {
+            $partes[] = $this->color;
+        }
+
+        return implode(' ', $partes);
+    }
+
     public function materialType(): BelongsTo
     {
         return $this->belongsTo(MaterialType::class);
