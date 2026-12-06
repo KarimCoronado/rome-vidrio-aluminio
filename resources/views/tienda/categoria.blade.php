@@ -76,13 +76,14 @@
                         <p class="text-sm text-suave">Para pedir una cotización necesitas una cuenta. Es gratis y solo toma un minuto.</p>
 
                         <div class="mt-4 flex flex-wrap gap-3">
-                            <a href="{{ route('login') }}"
-                                class="rounded-md bg-boton px-6 py-3 text-sm font-medium text-boton-texto transition hover:bg-boton-hover">Inicia sesión para cotizar</a>
-
+                            {{-- Crear cuenta es el botón principal (lleno); iniciar sesión queda con contorno azul. --}}
                             @if (Route::has('register'))
                                 <a href="{{ route('register') }}"
-                                    class="rounded-md border border-linea-fuerte px-6 py-3 text-sm font-medium text-cuerpo transition hover:bg-realce">Crear cuenta</a>
+                                    class="rounded-md bg-boton px-6 py-3 text-sm font-semibold text-boton-texto transition hover:bg-boton-hover">Crear cuenta</a>
                             @endif
+
+                            <a href="{{ route('login') }}"
+                                class="rounded-md border-2 border-enfasis px-6 py-2.5 text-sm font-semibold text-enfasis transition hover:bg-enfasis hover:text-boton-texto">Inicia sesión para cotizar</a>
                         </div>
 
                         <p class="mt-4 text-sm text-suave">

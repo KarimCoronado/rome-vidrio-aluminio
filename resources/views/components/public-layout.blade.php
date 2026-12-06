@@ -94,6 +94,11 @@
                     @if (Route::has('login'))
                         <a href="{{ route('login') }}" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Ingresar</a>
                     @endif
+
+                    {{-- Botón lleno para que el registro se note; en pantallas chicas va dentro del menú. --}}
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}" class="hidden whitespace-nowrap rounded-md bg-boton px-3 py-1.5 text-sm font-medium text-boton-texto transition hover:bg-boton-hover md:inline-block">Crear cuenta</a>
+                    @endif
                 @endauth
 
                 <button type="button" id="theme-toggle" aria-pressed="false"
@@ -126,6 +131,14 @@
                         <a href="{{ $enlace['url'] }}" @class(['block rounded-lg px-3 py-2 hover:bg-realce', 'bg-realce font-medium text-tinta' => $enlace['activo'], 'text-suave' => ! $enlace['activo']])>{{ $enlace['texto'] }}</a>
                     </li>
                 @endforeach
+
+                @guest
+                    @if (Route::has('register'))
+                        <li class="pt-2">
+                            <a href="{{ route('register') }}" class="block rounded-lg bg-boton px-3 py-2 text-center font-medium text-boton-texto transition hover:bg-boton-hover">Crear cuenta</a>
+                        </li>
+                    @endif
+                @endguest
             </ul>
         </nav>
     </header>
