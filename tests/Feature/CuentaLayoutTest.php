@@ -46,6 +46,42 @@ class CuentaLayoutTest extends TestCase
         }
     }
 
+    public function test_el_panel_del_cliente_ofrece_cotizar_y_el_whatsapp(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Pedir una cotización')
+            ->assertSee('¿Dudas con los precios?')
+            ->assertSee(config('negocio.whatsapp_url'), false)
+            ->assertDontSee('Cotizaciones de clientes')
+            ->assertDontSee('Agenda');
+    }
+
+    public function test_el_panel_del_admin_cambia_cotizar_y_whatsapp_por_cotizaciones_de_clientes_y_agenda(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Cotizaciones de clientes')
+            ->assertSee('Agenda')
+            ->assertSee(route('admin.materials.index'), false)
+            ->assertDontSee('Pedir una cotización')
+            ->assertDontSee('¿Dudas con los precios?')
+            ->assertDontSee('Escribir por WhatsApp');
+    }
+
+    public function test_la_pagina_de_administracion_muestra_las_mismas_tarjetas_del_taller(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.index'))
+            ->assertOk()
+            ->assertSee('Panel de administración')
+            ->assertSee('Cotizaciones de clientes')
+            ->assertSee('Materiales')
+            ->assertSee('Agenda');
+    }
+
     public function test_el_cliente_no_ve_los_enlaces_de_administracion(): void
     {
         $this->actingAs(User::factory()->create())
