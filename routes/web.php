@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\MaterialController;
+use App\Http\Controllers\Admin\MaterialTypeController;
 use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
@@ -39,6 +40,9 @@ Route::middleware(['auth', 'verified', 'can:manage-catalog'])
     ->group(function () {
         Route::view('/', 'admin.index')->name('index');
         Route::resource('materials', MaterialController::class);
+        Route::resource('tipos-de-material', MaterialTypeController::class)
+            ->parameters(['tipos-de-material' => 'materialType'])
+            ->names('material-types');
 
         // El taller revisa y responde las cotizaciones, pero no las borra: son el registro de lo que piden los clientes.
         // El detalle también abre las canceladas (solo lectura); revisar una cancelada da 404.

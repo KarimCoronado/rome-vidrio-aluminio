@@ -2,7 +2,7 @@
 
 Sitio web y sistema de cotizaciones de **ROME Vidrio y Aluminio**, un taller de vidrio, espejos, aluminio y policarbonato. Es el proyecto final de la materia y, al mismo tiempo, el sitio real del negocio.
 
-> Estado del proyecto: **6 de diciembre de 2026** · 399 pruebas automatizadas en verde · rama de trabajo `nucleo`, rama estable `main`.
+> Estado del proyecto: **6 de diciembre de 2026** · más de 390 pruebas automatizadas en verde · rama de trabajo `nucleo`, rama estable `main`.
 
 ## Qué es ROME y qué problema resuelve
 
@@ -122,7 +122,7 @@ Las pruebas usan SQLite en memoria y correo de prueba (`MAIL_MAILER=array`, `QUE
 app/
   Http/
     Controllers/        Público, cotizaciones del cliente, perfil y autenticación
-      Admin/            Materiales y cotizaciones del taller
+      Admin/            Materiales, tipos de material y cotizaciones del taller
     Requests/           Validación (FormRequest) de cada formulario
   Mail/                 Correos de cotizaciones y de bienvenida
   Listeners/            Bienvenida al confirmar el correo
@@ -173,14 +173,14 @@ El servidor calcula el precio con enteros en centavos (sin errores de redondeo) 
 - **Cotizaciones del cliente**: varias líneas por cotización (hasta 10), cálculo automático para espejos, marcos y policarbonato, productos con asesor, listado, detalle y cancelación.
 - **Panel del taller**: tarjetas de resumen, filtro por estado, búsqueda por cliente o folio, revisión con precios confirmados, mensaje de respuesta y cambio de estado. Las cotizaciones canceladas por el cliente siguen visibles para el taller, solo en lectura.
 - **Catálogo de materiales (CRUD completo)**: alta, edición, detalle y baja de materiales, con borrado lógico.
+- **Tipos de material (CRUD completo)**: alta, edición, detalle y baja. El nombre es único; los tipos que usa el cotizador (Vidrio, Espejo y Policarbonato) no se renombran ni se eliminan, y un tipo con materiales tampoco se elimina.
 - **Correos** (HTML y texto, en cola, con el diseño de ROME): cotización recibida (cliente), cotización nueva (taller), respuesta del taller, bienvenida, confirmar correo y restablecer contraseña. Si el servidor de correo falla, la cotización se guarda igual.
-- **Pruebas**: 399 pruebas automatizadas (1654 aserciones).
+- **Pruebas**: más de 390 pruebas automatizadas.
 
 ### Pendientes (antes de la entrega)
 
 | Pendiente | Estado |
 |---|---|
-| CRUD de tipos de material | Por hacer |
 | Fotos privadas en las cotizaciones (hasta 3, JPG o PNG, máximo 2 MB cada una) | Por hacer |
 | Pantallas de acceso y registro en español, y mensajes de validación en español | Por hacer |
 | Pruebas de integración y repaso de seguridad | Por hacer |
@@ -205,7 +205,7 @@ El servidor calcula el precio con enteros en centavos (sin errores de redondeo) 
 | Validación | `app/Http/Requests` (`MaterialRequest`, `StoreQuoteRequest`, `UpdateQuoteRequest`...) |
 | Interfaz | `resources/views` y `resources/css/app.css` (colores de la marca como variables, modo oscuro) |
 | ORM | Modelos con relaciones, *casts*, *scopes* y *factories* |
-| CRUD con *Resource Controller* | `Admin\MaterialController` (completo) y `QuoteController` (cliente y taller) |
+| CRUD con *Resource Controller* | `Admin\MaterialController` y `Admin\MaterialTypeController` (completos), y `QuoteController` (cliente y taller) |
 | Relaciones | Uno a muchos (`User` → `Quote` → `QuoteLine`), muchos a muchos con datos en la tabla intermedia (`Quote` ↔ `Material` mediante `material_quote`) y polimórfica (`Image`) |
 | Consultas | Borrado lógico en `Quote` y `Material`; `with`, `withCount` y `whereHas` para evitar consultas repetidas; sin SQL crudo |
 | Archivos | Fotos privadas de cotizaciones (pendiente); las fotos del sitio son archivos estáticos |

@@ -17,10 +17,11 @@
         ],
         [
             'titulo' => 'Materiales',
-            'texto' => 'Alta, baja y precios de los materiales del catálogo.',
+            'texto' => 'Alta, baja y precios de los materiales del catálogo, y los tipos en que se agrupan.',
             'url' => route('admin.materials.index'),
             'boton' => 'Administrar materiales',
             'etiqueta' => null,
+            'secundario' => ['texto' => 'Tipos de material', 'url' => route('admin.material-types.index')],
         ],
         [
             'titulo' => 'Agenda',
@@ -47,6 +48,11 @@
                 <a href="{{ $tarjeta['url'] }}"
                     class="mt-4 inline-block self-start rounded-md bg-boton px-4 py-2 text-sm font-semibold text-boton-texto transition hover:bg-boton-hover">{{ $tarjeta['boton'] }}</a>
             @endif
+
+            @isset($tarjeta['secundario'])
+                <a href="{{ $tarjeta['secundario']['url'] }}"
+                    class="mt-3 self-start text-sm text-suave underline transition hover:text-tinta">{{ $tarjeta['secundario']['texto'] }}</a>
+            @endisset
         </section>
     @endforeach
 </div>
