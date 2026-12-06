@@ -4,13 +4,16 @@
     La agenda del local se agrega después de la entrega del proyecto.
 --}}
 @php
+    // Cuántas cotizaciones esperan respuesta del taller: es lo primero que quiere ver quien administra.
+    $pendientes = \App\Models\Quote::where('status', 'pendiente')->count();
+
     $tarjetas = [
         [
             'titulo' => 'Cotizaciones de clientes',
             'texto' => 'Revisa lo que piden los clientes, confirma o ajusta los precios y respóndeles.',
-            'url' => null,
+            'url' => route('admin.quotes.index'),
             'boton' => 'Administrar cotizaciones',
-            'etiqueta' => 'Muy pronto',
+            'etiqueta' => $pendientes > 0 ? $pendientes.' '.($pendientes === 1 ? 'pendiente' : 'pendientes') : null,
         ],
         [
             'titulo' => 'Materiales',

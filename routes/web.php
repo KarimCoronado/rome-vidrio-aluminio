@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\MaterialController;
+use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\QuoteController;
@@ -38,4 +39,10 @@ Route::middleware(['auth', 'can:manage-catalog'])
     ->group(function () {
         Route::view('/', 'admin.index')->name('index');
         Route::resource('materials', MaterialController::class);
+
+        // El taller revisa y responde las cotizaciones, pero no las borra: son el registro de lo que piden los clientes.
+        Route::resource('cotizaciones', AdminQuoteController::class)
+            ->only(['index', 'show', 'update'])
+            ->parameters(['cotizaciones' => 'quote'])
+            ->names('quotes');
     });

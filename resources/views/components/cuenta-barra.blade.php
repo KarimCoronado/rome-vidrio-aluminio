@@ -17,6 +17,7 @@
 
     if (Gate::allows('manage-catalog')) {
         $enlaces[] = ['texto' => 'Administración', 'url' => route('admin.index'), 'activo' => request()->routeIs('admin.index')];
+        $enlaces[] = ['texto' => 'Cotizaciones', 'url' => route('admin.quotes.index'), 'activo' => request()->routeIs('admin.quotes.*')];
         $enlaces[] = ['texto' => 'Materiales', 'url' => route('admin.materials.index'), 'activo' => request()->routeIs('admin.materials.*')];
     }
 @endphp
