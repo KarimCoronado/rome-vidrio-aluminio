@@ -9,10 +9,38 @@ class GaleriaTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Categorías que todavía no tienen foto de portada: mientras el taller no la entregue, el sitio
+     * muestra el icono de línea. Al copiar la foto a public/images/categorias/{slug}.jpg, la categoría
+     * se quita de esta lista y la prueba vuelve a exigirle portada.
+     */
+    private const SIN_PORTADA_POR_AHORA = ['policarbonato'];
+
     public function test_cada_categoria_tiene_su_foto_de_portada(): void
     {
-        foreach (array_keys(config('catalogo.categorias')) as $slug) {
+        $slugs = array_diff(array_keys(config('catalogo.categorias')), self::SIN_PORTADA_POR_AHORA);
+
+        foreach ($slugs as $slug) {
             $this->assertFileExists(public_path("images/categorias/{$slug}.jpg"), "Falta la portada de la categoría {$slug}.");
+        }
+    }
+
+    public function test_la_lista_de_categorias_sin_portada_solo_nombra_categorias_del_catalogo(): void
+    {
+        $sobrantes = array_diff(self::SIN_PORTADA_POR_AHORA, array_keys(config('catalogo.categorias')));
+
+        $this->assertSame([], array_values($sobrantes), 'SIN_PORTADA_POR_AHORA menciona categorías que no existen en config/catalogo.php.');
+    }
+
+    public function test_una_categoria_sin_foto_de_portada_muestra_el_icono_y_no_una_imagen_rota(): void
+    {
+        config(['catalogo.categorias.prueba-sin-foto' => ['nombre' => 'Prueba sin foto', 'precio' => 'manual']]);
+
+        foreach (['/', '/tienda'] as $ruta) {
+            $this->get($ruta)
+                ->assertOk()
+                ->assertSee('Prueba sin foto')
+                ->assertDontSee('images/categorias/prueba-sin-foto.jpg', false);
         }
     }
 

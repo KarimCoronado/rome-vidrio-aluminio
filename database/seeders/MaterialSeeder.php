@@ -10,7 +10,7 @@ class MaterialSeeder extends Seeder
 {
     /**
      * Precios por m² tomados del Excel de presupuestos del taller (Tabla_de_persupuestos_2.xlsx)
-     * y de lo que el taller confirmó para el acrílico. No incluyen IVA.
+     * y de lo que el taller confirmó para el acrílico y el policarbonato. No incluyen IVA.
      * Un precio nulo significa que el taller todavía no lo ha entregado.
      */
     public function run(): void
@@ -35,9 +35,20 @@ class MaterialSeeder extends Seeder
                 ['Perfil de aluminio natural', null, 'Natural', null],
                 ['Perfil de aluminio blanco', null, 'Blanco', null],
             ],
+            // Todo el policarbonato mide unos 3 mm y cuesta lo mismo: solo cambia el color.
+            // "Otro color" se pide al proveedor; el cliente escribe cuál en las notas de su cotización.
             'Policarbonato' => [
-                ['Policarbonato alveolar', 6, 'Transparente', null],
-                ['Policarbonato compacto', 3, 'Transparente', null],
+                ['Policarbonato transparente', 3, 'Transparente', 400],
+                ['Policarbonato blanco', 3, 'Blanco', 400],
+                ['Policarbonato negro', 3, 'Negro', 400],
+                ['Policarbonato azul', 3, 'Azul', 400],
+                ['Policarbonato rojo', 3, 'Rojo', 400],
+                ['Policarbonato verde', 3, 'Verde', 400],
+                ['Policarbonato amarillo', 3, 'Amarillo', 400],
+                ['Policarbonato naranja', 3, 'Naranja', 400],
+                ['Policarbonato gris', 3, 'Gris', 400],
+                ['Policarbonato bronce', 3, 'Bronce', 400],
+                ['Policarbonato otro color', 3, 'Otro color', 400],
             ],
             'Acrílico' => [
                 ['Acrílico blanco', null, 'Blanco', 1000],

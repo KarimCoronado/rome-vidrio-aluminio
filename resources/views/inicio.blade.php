@@ -66,7 +66,7 @@
             <a href="{{ route('tienda') }}" class="mt-2 inline-block text-sm text-enfasis underline sm:mt-0">Ver la tienda</a>
         </div>
 
-        <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
             @foreach ($categorias as $slug => $categoria)
                 <li>
                     <a href="{{ route('tienda.categoria', $slug) }}" class="group block">

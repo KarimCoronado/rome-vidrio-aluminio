@@ -27,7 +27,7 @@ return [
      * Reglas por categoría. Para agregar una categoría basta con añadir un elemento.
      *
      * - precio: "automatico" calcula un precio sugerido; "manual" se solicita y el admin pone el precio.
-     * - metodo: fórmula del Cotizador ("espejo" o "marco_doble_cristal").
+     * - metodo: fórmula del Cotizador ("espejo", "marco_doble_cristal" o "policarbonato").
      * - formas: formas que admite la categoría.
      * - marco: "obligatorio", "opcional" o "no".
      * - instalacion: si se puede cotizar con instalación ($150 por m²).
@@ -51,6 +51,16 @@ return [
             'marco' => 'opcional',
             'instalacion' => true,
             'tipos_material' => ['Espejo'],
+        ],
+        'policarbonato' => [
+            'nombre' => 'Policarbonato',
+            'descripcion' => 'Láminas de policarbonato de unos 3 mm en los colores básicos. Si necesitas otro color, se pide al proveedor: elige «Otro color» y escríbelo en las notas.',
+            'precio' => 'automatico',
+            'metodo' => 'policarbonato',
+            'formas' => ['cuadrado', 'rectangulo', 'media_luna', 'circulo'],
+            'marco' => 'no',
+            'instalacion' => true,
+            'tipos_material' => ['Policarbonato'],
         ],
         'mosquiteros' => ['nombre' => 'Mosquiteros', 'precio' => 'manual'],
         'puertas-de-bano' => ['nombre' => 'Puertas de baño', 'precio' => 'manual'],

@@ -61,6 +61,31 @@ class PreciosConfigTest extends TestCase
         }
     }
 
+    public function test_cada_categoria_de_precio_automatico_se_puede_cotizar_con_el_cotizador(): void
+    {
+        $cotizador = Cotizador::desdeConfig();
+        $automaticas = collect(config('catalogo.categorias'))
+            ->filter(fn (array $categoria) => ($categoria['precio'] ?? 'manual') === 'automatico');
+
+        $this->assertSame(['espejos', 'marcos', 'policarbonato'], $automaticas->keys()->sort()->values()->all());
+
+        foreach ($automaticas as $slug => $categoria) {
+            $conMarco = ($categoria['marco'] ?? 'no') !== 'no';
+
+            $linea = $cotizador->cotizarLinea(
+                $categoria['metodo'],
+                $categoria['formas'][0],
+                100,
+                100,
+                100,
+                instalado: $categoria['instalacion'],
+                lineaMarco: $conMarco ? array_key_first(config('precios.marcos')) : null,
+            );
+
+            $this->assertGreaterThan(0, $linea['total'], "Categoría «{$slug}».");
+        }
+    }
+
     public function test_los_tonos_de_marco_son_natural_blanco_y_negro(): void
     {
         $this->assertSame(['natural', 'blanco', 'negro'], array_keys(config('catalogo.tonos_marco')));

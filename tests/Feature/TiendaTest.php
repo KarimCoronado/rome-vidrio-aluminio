@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Material;
 use App\Models\MaterialType;
 use App\Models\User;
+use Database\Seeders\MaterialSeeder;
+use Database\Seeders\MaterialTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -43,11 +45,11 @@ class TiendaTest extends TestCase
         }
     }
 
-    public function test_el_filtro_de_precio_automatico_deja_solo_espejos_y_marcos(): void
+    public function test_el_filtro_de_precio_automatico_deja_espejos_marcos_y_policarbonato(): void
     {
         $this->get('/tienda?precio=automatico')
             ->assertOk()
-            ->assertViewHas('categorias', fn ($categorias) => $categorias->keys()->sort()->values()->all() === ['espejos', 'marcos']);
+            ->assertViewHas('categorias', fn ($categorias) => $categorias->keys()->sort()->values()->all() === ['espejos', 'marcos', 'policarbonato']);
     }
 
     public function test_el_filtro_con_asesor_excluye_las_categorias_de_precio_automatico(): void
@@ -56,7 +58,8 @@ class TiendaTest extends TestCase
             ->assertOk()
             ->assertViewHas('categorias', fn ($categorias) => $categorias->has('ventanas')
                 && ! $categorias->has('espejos')
-                && ! $categorias->has('marcos'));
+                && ! $categorias->has('marcos')
+                && ! $categorias->has('policarbonato'));
     }
 
     public function test_un_filtro_desconocido_se_ignora_y_muestra_todas_las_categorias(): void
@@ -101,6 +104,33 @@ class TiendaTest extends TestCase
             ->assertOk()
             ->assertSee('Espejo luna visible')
             ->assertViewHas('materiales', fn ($materiales) => $materiales->pluck('name')->all() === ['Espejo luna visible']);
+    }
+
+    public function test_policarbonato_lista_solo_materiales_de_policarbonato_activos_y_con_precio(): void
+    {
+        $policarbonato = MaterialType::create(['name' => 'Policarbonato']);
+        $vidrio = MaterialType::create(['name' => 'Vidrio']);
+
+        $this->material($policarbonato, 'Policarbonato azul', ['price' => 400]);
+        $this->material($policarbonato, 'Policarbonato inactivo', ['is_active' => false]);
+        $this->material($policarbonato, 'Policarbonato sin precio', ['price' => null]);
+        $this->material($vidrio, 'Vidrio claro de otro tipo');
+
+        $this->get(route('tienda.categoria', 'policarbonato'))
+            ->assertOk()
+            ->assertSee('Policarbonato azul')
+            ->assertViewHas('materiales', fn ($materiales) => $materiales->pluck('name')->all() === ['Policarbonato azul']);
+    }
+
+    public function test_la_pagina_de_policarbonato_ofrece_todos_los_colores_sembrados(): void
+    {
+        $this->seed([MaterialTypeSeeder::class, MaterialSeeder::class]);
+
+        $this->get(route('tienda.categoria', 'policarbonato'))
+            ->assertOk()
+            ->assertSee('Policarbonato azul')
+            ->assertSee('Otro color')
+            ->assertViewHas('materiales', fn ($materiales) => $materiales->count() === 11);
     }
 
     public function test_una_categoria_de_precio_con_asesor_no_lista_materiales(): void

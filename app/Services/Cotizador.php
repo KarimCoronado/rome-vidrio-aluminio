@@ -23,7 +23,10 @@ class Cotizador
     /** Estas formas se capturan con una sola medida (lado o diámetro). */
     private const FORMAS_DE_UNA_MEDIDA = ['cuadrado', 'circulo'];
 
-    private const METODOS = ['espejo', 'marco_doble_cristal'];
+    private const METODOS = ['espejo', 'marco_doble_cristal', 'policarbonato'];
+
+    /** El policarbonato se vende en lámina, sin marco. */
+    private const METODOS_SIN_MARCO = ['policarbonato'];
 
     /**
      * @param  array<string, float>  $preciosMarcoPorMetro  Precio por metro lineal de cada línea de marco, por clave.
@@ -101,8 +104,9 @@ class Cotizador
      * @return array{forma: string, ancho_cm: float, alto_cm: float, area_m2: float, cristal: float, instalacion: float, marco: float, calculado: float, minimo_aplicado: bool, total: float}
      *
      * @throws InvalidArgumentException si el método o la forma no existen, si las medidas no son
-     *                                  positivas, si se pide marco en una superficie curva, si falta
-     *                                  la línea de marco en un marco con doble cristal o si esa línea no existe.
+     *                                  positivas, si se pide marco en una superficie curva o en un producto
+     *                                  que no lleva marco (policarbonato), si falta la línea de marco en un
+     *                                  marco con doble cristal o si esa línea no existe.
      */
     public function cotizarLinea(
         string $metodo,
@@ -131,6 +135,10 @@ class Cotizador
 
         if ($metodo === 'marco_doble_cristal' && $lineaMarco === null) {
             throw new InvalidArgumentException('Un marco con doble cristal necesita elegir la línea de marco.');
+        }
+
+        if ($lineaMarco !== null && in_array($metodo, self::METODOS_SIN_MARCO, true)) {
+            throw new InvalidArgumentException('Este producto no lleva marco.');
         }
 
         if ($lineaMarco !== null && ! in_array($forma, self::FORMAS_CON_MARCO, true)) {

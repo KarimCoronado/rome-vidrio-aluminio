@@ -164,6 +164,64 @@ class CotizadorTest extends TestCase
         $this->cotizador->cotizarLinea('marco_doble_cristal', 'rectangulo', 60, 100, 300);
     }
 
+    // ---------------------------------------------------------------- línea de cotización: policarbonato
+
+    public function test_policarbonato_es_area_por_precio_por_m2(): void
+    {
+        // 100 × 200 cm = 2 m² a $400.
+        $linea = $this->cotizador->cotizarLinea('policarbonato', 'rectangulo', 100, 200, 400);
+
+        $this->assertEqualsWithDelta(800.0, $linea['cristal'], 0.001);
+        $this->assertEqualsWithDelta(0.0, $linea['marco'], 0.001);
+        $this->assertEqualsWithDelta(800.0, $linea['total'], 0.001);
+    }
+
+    public function test_policarbonato_instalado_suma_150_por_m2(): void
+    {
+        $linea = $this->cotizador->cotizarLinea('policarbonato', 'rectangulo', 100, 200, 400, instalado: true);
+
+        $this->assertEqualsWithDelta(300.0, $linea['instalacion'], 0.001);
+        $this->assertEqualsWithDelta(1100.0, $linea['total'], 0.001);
+    }
+
+    public function test_policarbonato_acepta_las_cuatro_formas_y_se_cobra_por_su_rectangulo(): void
+    {
+        $casos = [
+            ['cuadrado', 100, 999, 400.0],
+            ['rectangulo', 100, 50, 200.0],
+            ['media_luna', 100, 50, 200.0],
+            ['circulo', 100, 999, 400.0],
+        ];
+
+        foreach ($casos as [$forma, $ancho, $alto, $esperado]) {
+            $linea = $this->cotizador->cotizarLinea('policarbonato', $forma, $ancho, $alto, 400);
+
+            $this->assertEqualsWithDelta($esperado, $linea['total'], 0.001, "Forma {$forma}.");
+        }
+    }
+
+    public function test_el_policarbonato_no_lleva_marco(): void
+    {
+        // Sin marco sí se puede cotizar...
+        $sinMarco = $this->cotizador->cotizarLinea('policarbonato', 'rectangulo', 100, 200, 400);
+        $this->assertEqualsWithDelta(800.0, $sinMarco['total'], 0.001);
+
+        // ...con marco no.
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->cotizador->cotizarLinea('policarbonato', 'rectangulo', 100, 200, 400, lineaMarco: 'economico');
+    }
+
+    public function test_una_pieza_chica_de_policarbonato_tambien_se_sube_a_50_pesos(): void
+    {
+        // 10 × 10 cm a $400/m² = $4.00.
+        $linea = $this->cotizador->cotizarLinea('policarbonato', 'rectangulo', 10, 10, 400);
+
+        $this->assertEqualsWithDelta(4.0, $linea['calculado'], 0.001);
+        $this->assertEqualsWithDelta(50.0, $linea['total'], 0.001);
+        $this->assertTrue($linea['minimo_aplicado']);
+    }
+
     // ---------------------------------------------------------------- formas
 
     public function test_el_circulo_se_captura_con_una_sola_medida_y_se_cobra_por_su_rectangulo(): void

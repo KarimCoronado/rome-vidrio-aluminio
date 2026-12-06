@@ -47,16 +47,43 @@ class MaterialSeederTest extends TestCase
         }
     }
 
-    public function test_aluminio_y_policarbonato_quedan_sin_precio_hasta_recibir_la_lista(): void
+    public function test_el_aluminio_queda_sin_precio_hasta_recibir_la_lista(): void
     {
         $this->sembrar();
 
-        $conPrecio = Material::whereHas(
-            'materialType',
-            fn ($query) => $query->whereIn('name', ['Aluminio', 'Policarbonato'])
-        )->whereNotNull('price')->count();
+        $conPrecio = Material::whereHas('materialType', fn ($query) => $query->where('name', 'Aluminio'))
+            ->whereNotNull('price')
+            ->count();
 
         $this->assertSame(0, $conPrecio);
+    }
+
+    public function test_el_policarbonato_cuesta_400_por_m2_y_mide_3_mm_en_todos_los_colores(): void
+    {
+        $this->sembrar();
+
+        $policarbonatos = Material::whereHas('materialType', fn ($query) => $query->where('name', 'Policarbonato'))->get();
+
+        $this->assertCount(11, $policarbonatos);
+
+        foreach ($policarbonatos as $material) {
+            $this->assertEquals(400, $material->price, $material->name);
+            $this->assertSame('m²', $material->price_unit, $material->name);
+            $this->assertEquals(3, $material->thickness_mm, $material->name);
+        }
+    }
+
+    public function test_el_policarbonato_trae_los_colores_basicos_y_otro_color(): void
+    {
+        $this->sembrar();
+
+        $colores = Material::whereHas('materialType', fn ($query) => $query->where('name', 'Policarbonato'))
+            ->pluck('color')
+            ->all();
+
+        foreach (['Transparente', 'Blanco', 'Negro', 'Azul', 'Rojo', 'Verde', 'Amarillo', 'Naranja', 'Gris', 'Bronce', 'Otro color'] as $color) {
+            $this->assertContains($color, $colores);
+        }
     }
 
     public function test_volver_a_sembrar_no_pisa_un_precio_cambiado_por_el_admin(): void
