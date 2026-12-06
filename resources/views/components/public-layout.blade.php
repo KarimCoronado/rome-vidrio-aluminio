@@ -5,8 +5,11 @@
     Colores: las vistas públicas usan roles (bg-lienzo, bg-bloque, text-tinta, text-suave, text-enfasis...)
     definidos en resources/css/app.css con la paleta de la marca en modo claro y en modo oscuro.
     El modo oscuro se activa con la clase "dark" en el elemento raíz de la página; el botón del encabezado la cambia.
+
+    Prop "claro": el área de la cuenta (panel, perfil y administración, ver layouts/app) siempre va en claro,
+    sin botón de modo oscuro, porque sus pantallas todavía no tienen colores para el modo oscuro.
 --}}
-@props(['title' => null])
+@props(['title' => null, 'claro' => false])
 
 @php
     $enlaces = [
@@ -29,18 +32,22 @@
     <title>{{ $title ? $title.' | ' : '' }}{{ config('negocio.nombre') }}</title>
 
     {{-- Que los controles nativos (formularios, barras de desplazamiento) sigan el tema. --}}
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="{{ $claro ? 'light' : 'light dark' }}">
 
-    {{-- Aplica el tema guardado (o el del sistema) antes de pintar la página para evitar un destello blanco. --}}
-    <script>
-        (function () {
-            try {
-                var guardado = localStorage.getItem('tema');
-                var oscuro = guardado ? guardado === 'oscuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.classList.toggle('dark', oscuro);
-            } catch (e) {}
-        })();
-    </script>
+    @if ($claro)
+        <script>document.documentElement.classList.remove('dark')</script>
+    @else
+        {{-- Aplica el tema guardado (o el del sistema) antes de pintar la página para evitar un destello blanco. --}}
+        <script>
+            (function () {
+                try {
+                    var guardado = localStorage.getItem('tema');
+                    var oscuro = guardado ? guardado === 'oscuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.classList.toggle('dark', oscuro);
+                } catch (e) {}
+            })();
+        </script>
+    @endif
 
     {{-- Jost: alternativa gratuita a Futura, la tipografía de la marca. --}}
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -90,6 +97,12 @@
                     @if (Route::has('dashboard'))
                         <a href="{{ route('dashboard') }}" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Mi cuenta</a>
                     @endif
+
+                    {{-- En el celular "Cerrar sesión" va dentro del menú. --}}
+                    <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
+                        @csrf
+                        <button type="submit" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Salir</button>
+                    </form>
                 @else
                     @if (Route::has('login'))
                         <a href="{{ route('login') }}" class="whitespace-nowrap text-sm text-suave hover:text-tinta">Ingresar</a>
@@ -101,18 +114,20 @@
                     @endif
                 @endauth
 
-                <button type="button" id="theme-toggle" aria-pressed="false"
-                    class="rounded-md p-2 text-suave transition hover:bg-realce hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enfasis">
-                    <span class="sr-only">Modo oscuro</span>
-                    {{-- Luna: se ve en modo claro. --}}
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-                    </svg>
-                    {{-- Sol: se ve en modo oscuro. --}}
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="hidden size-5 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-                    </svg>
-                </button>
+                @unless ($claro)
+                    <button type="button" id="theme-toggle" aria-pressed="false"
+                        class="rounded-md p-2 text-suave transition hover:bg-realce hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-enfasis">
+                        <span class="sr-only">Modo oscuro</span>
+                        {{-- Luna: se ve en modo claro. --}}
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="size-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                        </svg>
+                        {{-- Sol: se ve en modo oscuro. --}}
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="hidden size-5 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                        </svg>
+                    </button>
+                @endunless
 
                 <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav"
                     class="rounded-md p-2 text-suave transition hover:bg-realce md:hidden">
@@ -139,15 +154,24 @@
                         </li>
                     @endif
                 @endguest
+
+                @auth
+                    <li class="pt-2">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full rounded-lg px-3 py-2 text-left text-suave hover:bg-realce">Cerrar sesión</button>
+                        </form>
+                    </li>
+                @endauth
             </ul>
         </nav>
     </header>
 
-    <main class="flex-1">
+    <main @class(['flex-1', 'bg-realce' => $claro])>
         {{ $slot }}
     </main>
 
-    <footer class="mt-16 bg-[var(--marca-oscuro)] text-[var(--marca-suave)] dark:border-t dark:border-white/10">
+    <footer @class(['bg-[var(--marca-oscuro)] text-[var(--marca-suave)] dark:border-t dark:border-white/10', 'mt-16' => ! $claro])>
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid gap-8 sm:grid-cols-3">
                 <div>
@@ -212,18 +236,21 @@
         const themeToggle = document.getElementById('theme-toggle')
         const raiz = document.documentElement
 
-        themeToggle.setAttribute('aria-pressed', String(raiz.classList.contains('dark')))
+        // En las pantallas "claro" (la cuenta) no hay botón.
+        if (themeToggle) {
+            themeToggle.setAttribute('aria-pressed', String(raiz.classList.contains('dark')))
 
-        themeToggle.addEventListener('click', () => {
-            const oscuro = !raiz.classList.contains('dark')
+            themeToggle.addEventListener('click', () => {
+                const oscuro = !raiz.classList.contains('dark')
 
-            raiz.classList.toggle('dark', oscuro)
-            themeToggle.setAttribute('aria-pressed', String(oscuro))
+                raiz.classList.toggle('dark', oscuro)
+                themeToggle.setAttribute('aria-pressed', String(oscuro))
 
-            try {
-                localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro')
-            } catch (e) {}
-        })
+                try {
+                    localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro')
+                } catch (e) {}
+            })
+        }
     </script>
 </body>
 </html>

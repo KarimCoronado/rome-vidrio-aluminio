@@ -1,36 +1,22 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+{{--
+    Layout del área de cuenta (panel del cliente, perfil y administración).
+    Usa el mismo encabezado, pie de página y paleta que el sitio público (components/public-layout)
+    y le suma la barra de la cuenta, que trae el botón para volver a la página principal.
+    Va siempre en claro: ver el prop "claro" del layout público.
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+    Uso: <x-app-layout title="Mi panel"> y, si hace falta, <x-slot name="header"> con el título de la página.
+--}}
+<x-public-layout :title="$attributes->get('title')" claro>
+    <x-cuenta-barra />
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+    {{-- El cuerpo de la página va en gris claro (el layout público lo hace con "claro"): separa las tarjetas blancas. --}}
+    @isset($header)
+        <div class="border-b border-linea bg-lienzo">
+            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                {{ $header }}
+            </div>
         </div>
-    </body>
-</html>
+    @endisset
+
+    {{ $slot }}
+</x-public-layout>
