@@ -85,6 +85,13 @@ return [
     'maps_embed_url' => 'https://maps.google.com/maps?q='.rawurlencode($direccion).'&output=embed',
 
     /*
+     * Proveedores que se mencionan bajo los botones de la portada, en texto pequeño y gris.
+     * Escribe un nombre por línea; mientras la lista esté vacía no se muestra nada.
+     * Ejemplo: 'proveedores' => ['Nombre uno', 'Nombre dos'],
+     */
+    'proveedores' => [],
+
+    /*
      * Logotipos (archivos en public/images/logo). Son negros con fondo transparente; en modo oscuro
      * las vistas los invierten a blanco. "encabezado" va junto al nombre en la barra superior y
      * "portada" arriba del lema de la página de inicio. Si cambias un archivo, actualiza ancho y alto.

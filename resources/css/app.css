@@ -53,3 +53,23 @@
         --c-boton-hover: 255 195 130;
     }
 }
+
+@layer components {
+    /*
+     * Foto de la portada (página de inicio): ocupa el fondo y se difumina hacia el texto.
+     * En pantallas angostas va arriba y se desvanece hacia abajo; desde "lg" (1024 px) va a la derecha
+     * y se desvanece hacia la izquierda, donde está el texto. Al desvanecerse deja ver el color de fondo
+     * de la sección (bg-bloque), así que se ve bien tanto en modo claro como en oscuro.
+     */
+    .portada-foto {
+        -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+    }
+
+    @media (min-width: 1024px) {
+        .portada-foto {
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 60%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 60%);
+        }
+    }
+}

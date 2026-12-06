@@ -2,31 +2,44 @@
     @php
         $fachada = config('galeria.fachada');
         $logoPortada = config('negocio.logos.portada');
+        $proveedores = config('negocio.proveedores', []);
     @endphp
 
-    <section class="bg-bloque">
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
-            <div>
+    <section class="relative isolate overflow-hidden bg-bloque">
+        @if ($fachada)
+            {{--
+                La foto del local ocupa el fondo de la portada y se difumina hacia el texto (clase portada-foto en app.css):
+                a la derecha en pantallas grandes y arriba en el celular. Es la imagen más grande de la página:
+                se pide con prioridad para que la portada no tarde en verse.
+            --}}
+            <img src="{{ asset($fachada['archivo']) }}" alt="{{ $fachada['alt'] }}"
+                width="{{ $fachada['ancho'] }}" height="{{ $fachada['alto'] }}" fetchpriority="high"
+                class="portada-foto absolute inset-x-0 top-0 -z-10 h-64 w-full object-cover object-[50%_40%] dark:brightness-90 sm:h-80 lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[58%] lg:object-[62%_45%]">
+        @endif
+
+        <div class="mx-auto max-w-7xl px-4 pb-16 pt-60 sm:px-6 sm:pb-24 sm:pt-[19rem] lg:px-8 lg:py-24">
+            <div class="max-w-2xl lg:max-w-[48%]">
                 @if ($logoPortada)
                     <img src="{{ asset($logoPortada['archivo']) }}" alt="{{ $logoPortada['alt'] }}"
                         width="{{ $logoPortada['ancho'] }}" height="{{ $logoPortada['alto'] }}"
                         class="mb-6 h-auto w-28 dark:invert sm:w-36">
                 @endif
-                <h1 class="max-w-2xl text-3xl font-semibold text-tinta sm:text-5xl">{{ config('negocio.eslogan') }}</h1>
+                <h1 class="text-3xl font-semibold text-tinta sm:text-5xl">{{ config('negocio.eslogan') }}</h1>
                 <p class="mt-4 max-w-xl text-cuerpo">{{ config('negocio.descripcion_corta') }}</p>
 
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ route('tienda') }}" class="rounded-md bg-[var(--acento)] px-6 py-3 text-sm font-semibold text-[var(--marca-oscuro)] transition hover:brightness-95">Cotizar</a>
-                    <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="rounded-md border border-linea-fuerte bg-lienzo px-6 py-3 text-sm font-medium text-cuerpo transition hover:bg-realce">Pedir asesoría por WhatsApp</a>
+                    <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener" class="rounded-md border-2 border-enfasis px-6 py-2.5 text-sm font-semibold text-enfasis transition hover:bg-enfasis hover:text-boton-texto">Pedir asesoría por WhatsApp</a>
                 </div>
-            </div>
 
-            @if ($fachada)
-                {{-- Es la imagen más grande de la página: se pide con prioridad para que la portada no tarde en verse. --}}
-                <img src="{{ asset($fachada['archivo']) }}" alt="{{ $fachada['alt'] }}"
-                    width="{{ $fachada['ancho'] }}" height="{{ $fachada['alto'] }}" fetchpriority="high"
-                    class="h-auto w-full rounded-lg object-cover shadow-md">
-            @endif
+                @if ($proveedores)
+                    {{-- Los nombres se mencionan pero sin protagonismo: texto pequeño y gris. Se editan en config/negocio.php. --}}
+                    <p class="mt-6 text-xs text-suave">
+                        <span class="font-medium">Proveedores:</span>
+                        {{ implode(' · ', $proveedores) }}
+                    </p>
+                @endif
+            </div>
         </div>
     </section>
 

@@ -196,8 +196,8 @@ return [
     ],
     'fachada' => [
         'archivo' => 'images/local/fachada.jpg',
-        'alt' => 'Fachada de ROME Vidrio y Aluminio con la manta del negocio y las banderas publicitarias',
-        'ancho' => 1200,
-        'alto' => 900,
+        'alt' => 'Fachada de ROME Vidrio y Aluminio con la manta del negocio y la bandera publicitaria',
+        'ancho' => 1800,
+        'alto' => 1350,
     ],
 ];

@@ -106,4 +106,33 @@ class PublicPagesTest extends TestCase
             $this->assertSame([$logo['ancho'], $logo['alto']], [$ancho, $alto], "Medidas del logo «{$nombre}».");
         }
     }
+
+    public function test_la_portada_menciona_a_los_proveedores_si_estan_configurados(): void
+    {
+        config(['negocio.proveedores' => ['Proveedor Uno', 'Proveedor Dos']]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Proveedores:')
+            ->assertSee('Proveedor Uno · Proveedor Dos');
+    }
+
+    public function test_sin_proveedores_la_portada_no_muestra_la_linea(): void
+    {
+        config(['negocio.proveedores' => []]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Proveedores:');
+    }
+
+    public function test_los_nombres_de_proveedores_se_escapan_en_la_pagina(): void
+    {
+        config(['negocio.proveedores' => ['<b>Proveedor</b>']]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('<b>Proveedor</b>', false)
+            ->assertSee('&lt;b&gt;Proveedor&lt;/b&gt;', false);
+    }
 }
