@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'inicio'])->name('inicio');
@@ -14,6 +15,14 @@ Route::get('/tienda/{categoria}', [PublicController::class, 'categoria'])
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// Cotizaciones del cliente. "verified" no estorba hoy y exigirá el correo confirmado cuando se active la verificación.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('cotizaciones', QuoteController::class)
+        ->only(['index', 'create', 'store', 'show', 'destroy'])
+        ->parameters(['cotizaciones' => 'quote'])
+        ->names('quotes');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

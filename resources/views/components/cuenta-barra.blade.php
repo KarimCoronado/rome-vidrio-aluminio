@@ -10,6 +10,11 @@
         ['texto' => 'Perfil', 'url' => route('profile.edit'), 'activo' => request()->routeIs('profile.*')],
     ];
 
+    // El taller atiende las cotizaciones de todos desde su panel; las personales son del cliente.
+    if (! Gate::allows('manage-catalog')) {
+        $enlaces[] = ['texto' => 'Mis cotizaciones', 'url' => route('quotes.index'), 'activo' => request()->routeIs('quotes.*')];
+    }
+
     if (Gate::allows('manage-catalog')) {
         $enlaces[] = ['texto' => 'Administración', 'url' => route('admin.index'), 'activo' => request()->routeIs('admin.index')];
         $enlaces[] = ['texto' => 'Materiales', 'url' => route('admin.materials.index'), 'activo' => request()->routeIs('admin.materials.*')];

@@ -63,12 +63,13 @@
 
                 <div class="mt-6 rounded-lg border border-linea p-6">
                     @auth
-                        {{-- Aquí se conecta el formulario de cotización en el siguiente commit. --}}
-                        <p class="text-sm text-suave">Muy pronto podrás pedir tu cotización aquí mismo. Mientras tanto, escríbenos por WhatsApp.</p>
+                        <p class="text-sm text-suave">
+                            {{ $automatico ? 'Captura las medidas y mira el precio sugerido al momento.' : 'Cuéntanos qué necesitas y el taller te da el precio.' }}
+                        </p>
 
                         <div class="mt-4 flex flex-wrap gap-3">
-                            <button type="button" disabled
-                                class="cursor-not-allowed rounded-md bg-boton px-6 py-3 text-sm font-medium text-boton-texto opacity-50">Cotizar {{ mb_strtolower($nombre) }}</button>
+                            <a href="{{ route('quotes.create', ['categoria' => $slug]) }}"
+                                class="rounded-md bg-boton px-6 py-3 text-sm font-semibold text-boton-texto transition hover:bg-boton-hover">Cotizar {{ mb_strtolower($nombre) }}</a>
                             <a href="{{ config('negocio.whatsapp_url') }}" target="_blank" rel="noopener"
                                 class="rounded-md border border-linea-fuerte px-6 py-3 text-sm font-medium text-cuerpo transition hover:bg-realce">Escribir por WhatsApp</a>
                         </div>

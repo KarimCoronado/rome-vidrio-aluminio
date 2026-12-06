@@ -84,6 +84,12 @@ return [
     'maps_url' => 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($direccion),
     'maps_embed_url' => 'https://maps.google.com/maps?q='.rawurlencode($direccion).'&output=embed',
 
+    // Avisos que acompañan a las cotizaciones (formulario, detalle y correos).
+    'cotizacion' => [
+        'aviso_precios' => 'Los precios no incluyen IVA y son sugeridos: el taller los confirma antes de fabricar.',
+        'aviso_whatsapp' => '¿Dudas con los precios? Escríbenos por WhatsApp y un empleado del taller te asesora.',
+    ],
+
     /*
      * Proveedores que se mencionan bajo los botones de la portada, en texto pequeño y gris.
      * Escribe un nombre por línea; mientras la lista esté vacía no se muestra nada.

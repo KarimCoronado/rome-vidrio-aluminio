@@ -34,6 +34,12 @@ class Quote extends Model
         ];
     }
 
+    /** Número con el que el cliente y el taller se refieren a la cotización: COT-0012. */
+    public function folio(): string
+    {
+        return 'COT-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

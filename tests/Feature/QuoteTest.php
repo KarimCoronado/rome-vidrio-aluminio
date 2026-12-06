@@ -24,6 +24,18 @@ class QuoteTest extends TestCase
         $this->assertTrue($user->quotes->contains($quote));
     }
 
+    public function test_el_folio_lleva_el_numero_con_ceros_a_la_izquierda(): void
+    {
+        $this->assertSame('COT-0012', (new Quote)->forceFill(['id' => 12])->folio());
+        $this->assertSame('COT-0001', (new Quote)->forceFill(['id' => 1])->folio());
+        $this->assertSame('COT-12345', (new Quote)->forceFill(['id' => 12345])->folio());
+    }
+
+    public function test_los_estados_de_una_cotizacion_son_pendiente_y_respondida(): void
+    {
+        $this->assertSame(['pendiente', 'respondida'], array_keys(Quote::ESTADOS));
+    }
+
     public function test_un_tipo_de_material_tiene_muchos_materiales(): void
     {
         $tipo = MaterialType::factory()->create();

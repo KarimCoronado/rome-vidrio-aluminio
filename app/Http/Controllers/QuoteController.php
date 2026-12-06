@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreQuoteRequest;
+use App\Models\Quote;
+use App\Services\Catalogo;
+use App\Services\CotizacionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Cotizaciones del cliente: pedirlas, verlas y borrar las que el taller todavía no responde.
+ * Un cliente solo ve y borra las suyas (QuotePolicy). El administrador atiende las de todos
+ * desde su propio panel, no desde aquí.
+ */
+class QuoteController extends Controller
+{
+    public function index(Request $request): View
+    {
+        Gate::authorize('viewAny', Quote::class);
+
+        return view('quotes.index', [
+            // withCount trae cuántos productos tiene cada cotización en la misma consulta del listado.
+            'quotes' => $request->user()->quotes()->withCount('lines')->latest()->latest('id')->paginate(10),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        Gate::authorize('create', Quote::class);
+
+        // Si la validación falló, el formulario vuelve con lo que se había capturado.
+        $lineas = $request->old('lines');
+
+        if (! is_array($lineas) || $lineas === []) {
+            $categoria = $request->query('categoria');
+            $categoria = is_string($categoria) && Catalogo::categoria($categoria) !== null ? $categoria : '';
+
+            $lineas = [['category' => $categoria]];
+        }
+
+        return view('quotes.create', [
+            'catalogo' => Catalogo::paraFormulario(),
+            'lineas' => $lineas,
+            'notas' => $request->old('notes'),
+            'maxLineas' => StoreQuoteRequest::MAX_LINEAS,
+        ]);
+    }
+
+    public function store(StoreQuoteRequest $request, CotizacionService $cotizaciones): RedirectResponse
+    {
+        $quote = $cotizaciones->crear($request->user(), $request->validated());
+
+        return redirect()->route('quotes.show', $quote)->with('status', 'cotizacion-enviada');
+    }
+
+    public function show(Quote $quote): View
+    {
+        Gate::authorize('view', $quote);
+
+        return view('quotes.show', [
+            'quote' => $quote->loadMissing('lines'),
+        ]);
+    }
+
+    public function destroy(Quote $quote): RedirectResponse
+    {
+        Gate::authorize('delete', $quote);
+
+        $quote->delete();
+
+        return redirect()->route('quotes.index')->with('status', 'cotizacion-eliminada');
+    }
+}

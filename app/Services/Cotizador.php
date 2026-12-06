@@ -18,10 +18,10 @@ class Cotizador
     private const FORMAS = ['cuadrado', 'rectangulo', 'media_luna', 'circulo'];
 
     /** Los marcos solo van en superficies rectas. */
-    private const FORMAS_CON_MARCO = ['cuadrado', 'rectangulo'];
+    public const FORMAS_CON_MARCO = ['cuadrado', 'rectangulo'];
 
     /** Estas formas se capturan con una sola medida (lado o diámetro). */
-    private const FORMAS_DE_UNA_MEDIDA = ['cuadrado', 'circulo'];
+    public const FORMAS_DE_UNA_MEDIDA = ['cuadrado', 'circulo'];
 
     private const METODOS = ['espejo', 'marco_doble_cristal', 'policarbonato'];
 
