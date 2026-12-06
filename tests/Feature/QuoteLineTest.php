@@ -48,7 +48,7 @@ class QuoteLineTest extends TestCase
             'quantity' => 2,
             'category' => 'espejos',
             'shape' => 'rectangulo',
-            'frame_tone' => 'oscuro',
+            'frame_tone' => 'negro',
             'installed' => true,
             'material_name' => 'Vidrio claro 6 mm Transparente',
             'unit_price' => 300,
@@ -68,7 +68,7 @@ class QuoteLineTest extends TestCase
         $this->assertEquals(390, $linea->auto_price);
         $this->assertEquals(400, $linea->confirmed_price);
         $this->assertEquals(800, $linea->subtotal);
-        $this->assertSame('oscuro', $linea->frame_tone);
+        $this->assertSame('negro', $linea->frame_tone);
         $this->assertTrue((bool) $linea->installed);
     }
 }

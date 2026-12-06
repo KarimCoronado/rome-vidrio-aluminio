@@ -16,10 +16,11 @@ return [
         'circulo' => 'Círculo',
     ],
 
+    // Tonos del marco: los tres cuestan lo mismo.
     'tonos_marco' => [
         'natural' => 'Natural',
-        'claro' => 'Claro',
-        'oscuro' => 'Oscuro',
+        'blanco' => 'Blanco',
+        'negro' => 'Negro',
     ],
 
     /*
